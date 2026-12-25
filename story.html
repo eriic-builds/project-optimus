@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101518">
+<title>Project Optimus | The story behind the Tiny</title>
+<style>
+:root{color-scheme:dark;--bg:#101518;--line:#36474d;--box:#182329;--ink:#edf5f1;--muted:#b4c5c6;--mint:#86ead3;--amber:#ffd28b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 74% -10%,#23383a,transparent 54rem),var(--bg);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main,nav,footer{width:min(100% - 2.5rem,65rem);margin-inline:auto}
+nav{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding-block:1rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+a{color:var(--mint);text-underline-offset:.23em;overflow-wrap:anywhere}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:5px}
+nav a,.button{min-height:44px;display:inline-flex;align-items:center;padding:.45rem .1rem}
+nav span,.eyebrow{font:.75rem/1.5 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--mint)}
+header{padding:clamp(2.5rem,8vw,6rem) 0 2.5rem;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.65rem,8vw,6rem);line-height:.98;letter-spacing:-.065em;max-width:12ch;margin:.45rem 0 1rem}
+h2{font-size:clamp(1.65rem,5vw,2.7rem);line-height:1.06;letter-spacing:-.04em;margin:.25rem 0 .6rem}
+h3{font-size:1.07rem;line-height:1.25;margin-bottom:.45rem}
+p{max-width:66ch;color:var(--muted);margin-bottom:.75rem}
+.lead{font-size:clamp(1.05rem,3vw,1.3rem);max-width:53ch}
+.button{margin:.5rem 0 .8rem;padding:.45rem .85rem;background:var(--mint);color:var(--bg);border-radius:.35rem;font-weight:750;text-decoration:none}
+.note{font-size:.9rem;margin:0;color:var(--amber)}
+section{padding:2rem 0;border-bottom:1px solid var(--line)}
+.grid,.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.8rem 0 .25rem}
+.card,.flow li{background:var(--box);padding:.9rem;border:1px solid var(--line);border-radius:.45rem}
+.card p,.flow p{margin:0;font-size:.94rem;line-height:1.53}
+.flow{list-style:none;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+.flow span{display:block;color:var(--mint);font:.8rem/1.4 ui-monospace,monospace;margin-bottom:.3rem}
+.limit{border-inline-start:.2rem solid var(--amber);padding-left:.85rem;margin-top:1rem}
+footer{padding:1.35rem 0 2.5rem}
+footer p{font-size:.86rem}
+@media(max-width:45rem){.grid{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:23rem){.flow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav aria-label="Project navigation"><span>Project Optimus / Field notes</span><a href="index.html">Back to the interactive diagram</a></nav>
+<main>
+<header>
+<p class="eyebrow">A practical AI lab</p>
+<h1>My college PC, back on the bench.</h1>
+<p class="lead">I bought this Tiny around 2019 for college, before AI assistants were part of my everyday work. Years later, I wanted to see how much it could still do before spending money on a new machine.</p>
+<a class="button" href="index.html">Open the interactive diagram <span aria-hidden="true">&nbsp;→</span></a>
+<p class="note">Working preview: schematic, not live telemetry. Fit and hard-drive visuals and some mobile touch controls still need polish.</p>
+</header>
+<section aria-labelledby="roles">
+<p class="eyebrow">01 / Give each computer a job</p>
+<h2 id="roles">What can this old machine take off my plate?</h2>
+<p>I wanted a place to learn how an always-on AI and automation setup might work. My laptop was where I directed the work and made design choices. The cloud helped me plan and think through model options. The Tiny was where I ran and measured the small local jobs. That split let me ask a more useful question than “Is this computer fast?”: “Fast enough for which job?”</p>
+<div class="grid">
+<article class="card"><h3>CPU / Does the work</h3><p>The example Athlon PRO 300GE has two cores and four threads, with shared Vega 3 graphics. It can handle small checks, but a heavy local model still has a compute limit.</p></article>
+<article class="card"><h3>Storage / Gets the files</h3><p>The example 500 GB mechanical drive has to move a read head. An SSD could help when a job keeps waiting for disk reads. It won’t make a CPU-bound calculation faster.</p></article>
+<article class="card"><h3>RAM / Holds the working set</h3><p>The example starts with one 16 GB DDR4-2666 module. More capacity might help concurrent work if the machine is repeatedly moving data between memory and disk.</p></article>
+</div>
+</section>
+<section aria-labelledby="test">
+<p class="eyebrow">02 / Change one thing</p>
+<h2 id="test">Three launches became one.</h2>
+<p>The first small test checked syntax on known-good and deliberately broken inputs. I then compared two ways to check the scripts in the same three project HTML files without running those scripts. One version opened a fresh Node worker for each file. The other checked all three in a single worker.</p>
+<p>Both produced the same check outcome. Grouping the work finished this particular job sooner on the same hardware. That was enough to try the cheaper change first: remove repeated setup work instead of buying parts to make it happen faster.</p>
+<p>The diagram animates what a file read, working memory, a syntax check and a saved result might look like. It is not a trace of instructions or a replay of measured stage timings.</p>
+<p class="limit">A small CPU-only model smoke test was also useful as a sanity check, not evidence of real-task quality. None of this was a sustained stress test or proof of all-day uptime, recovery after reboot, local GPU acceleration or gains from an installed hardware upgrade.</p>
+</section>
+<section aria-labelledby="method">
+<p class="eyebrow">03 / Turn observations into decisions</p>
+<h2 id="method">What I know, and what I’d check next.</h2>
+<ol class="flow">
+<li><span>01 / Data</span><h3>Take stock</h3><p>Inventory tells me what the computer reports. It can’t tell me whether a mounting clip is in place.</p></li>
+<li><span>02 / Information</span><h3>Compare runs</h3><p>Hold inputs constant and check that both paths agree. A faster result matters only if the work is still right.</p></li>
+<li><span>03 / Knowledge</span><h3>Cross-check</h3><p>Use manufacturer docs for layout, AI for questions and options, and prior experience to decide which claim needs a test.</p></li>
+<li><span>04 / Action</span><h3>Test before spending</h3><p>Start with batching. Check actual fit and backup before a storage change, or measure persistent paging before adding memory.</p></li>
+</ol>
+</section>
+<section aria-labelledby="learn">
+<p class="eyebrow">04 / Build to learn</p>
+<h2 id="learn">A parts list wasn’t enough.</h2>
+<p>I like getting absorbed in personal projects. I pick up ideas from videos, guest speakers, blog posts and hallway conversations with developers. The part that makes an idea stick is trying it on something I care about and finding where it breaks.</p>
+<p><strong>Aim Higher</strong> helped me reframe this from “What should I upgrade?” to “What can I make reliably repeatable?” <a href="https://github.com/eriic-builds/brief-to-plans/blob/main/docs/handoff.md">Brief-to-plans</a> helped separate the goal, execution and fresh review. I borrowed the <a href="https://github.com/poteto/noodle/blob/main/brain/principles.md">Noodle planning principles</a> of keeping boundaries clear and proving work at the point of use. That was a planning influence, not a tool I installed.</p>
+<p>The early viewer gave me a way to point at the parts. The next iterations made it possible to peel back layers, rehearse where an SSD or memory stick might go, and follow one job through the machine. I wanted to be able to explain why I would change a part, not just name the part. This is the working preview of that explanation.</p>
+</section>
+</main>
+<footer>
+<p>Manufacturer references: <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Tiny/ThinkCentre_M75q_Tiny_Spec.html">Lenovo platform specifications</a>, <a href="https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=94">Lenovo maintenance manual</a> and <a href="https://pcsupport.lenovo.com/us/en/products/desktops-and-all-in-ones/thinkcentre-m-series-desktops/m75q-1/solutions/ht509593">Lenovo service videos</a>.</p>
+<p>Visual influences: <a href="https://github.com/wheresryan22/anatomy">Anatomy</a>, <a href="https://github.com/img2threejs/img2threejs">img2threejs</a> and <a href="https://github.com/elvarofficial/teardown">Teardown</a>. The viewer uses procedurally drawn visuals, not images or code imported from those projects.</p>
+<a href="index.html">Back to the interactive diagram ↑</a>
+</footer>
+</body>
+</html>

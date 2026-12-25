@@ -1,0 +1,1732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101518">
+<title>Project Optimus | Interactive Parts Bench v2.2</title>
+<style>
+:root{color-scheme:dark;--bg:#101518;--panel:#172025;--raised:#1d282f;--line:#314047;--text:#eef4f2;--muted:#a5b7bc;--aqua:#77e3cc;--amber:#f4c379;--grey:#b9c5cc;font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}a{color:var(--aqua);text-underline-offset:.18em}button,input{font:inherit}button{cursor:pointer;background:#212d33;color:var(--text);border:1px solid #465860;padding:.47rem .68rem;border-radius:5px;min-height:40px}button:hover{background:#293b41;border-color:var(--aqua)}button[aria-pressed=true]{border-color:var(--aqua);background:#1a403b;color:#b9f9ea}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #f4c379;outline-offset:2px}input[type=range]{accent-color:var(--aqua);width:100%;min-width:0;display:block;margin:.28rem 0 0}input[type=checkbox]{accent-color:var(--aqua);width:1.15em;height:1.15em;margin:0}
+.shell{max-width:1480px;margin:auto;padding:0 clamp(12px,3vw,48px) 52px}.eyebrow,.mono,.kicker{font:650 .72rem/1.3 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}.mast{min-height:55px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);color:var(--muted)}.identity{display:flex;align-items:center;gap:.65rem;color:var(--text)}.sigil{width:15px;height:15px;border:1px solid var(--aqua);transform:rotate(45deg);display:inline-block;position:relative}.sigil:after{content:"";position:absolute;inset:3px;background:var(--aqua)}.hero{display:flex;align-items:end;justify-content:space-between;gap:16px;padding:20px 0 15px}.hero h1{font-size:clamp(2.15rem,4.6vw,4.4rem);letter-spacing:-.07em;line-height:.95;margin:.35rem 0 .65rem;font-weight:720}.hero .eyebrow,.kicker{color:var(--aqua)}.hero p,.muted{color:var(--muted);margin:0}.snapshot{text-align:right}.snapshot strong{display:block;color:var(--amber);font-size:1.12rem}.snapshot span{color:var(--muted)}.notice{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;border:1px solid var(--line);padding:8px 11px;margin-bottom:13px;color:var(--muted);background:#141d22}.notice strong{font-weight:650;color:var(--text)}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:12px;align-items:start}.stage,.catalog,.detail,.route,.gate,.sources{border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0}.stage-top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:55px;padding:8px 12px;background:#172126;border-radius:8px 8px 0 0;border-bottom:1px solid var(--line)}.stage-top .mono{color:var(--muted)}.seg{display:flex;gap:4px}.seg button{font-size:.85rem}.stage-actions{padding:5px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--muted);font-size:.74rem}.quick{display:flex;gap:5px}.quick button{font-size:.82rem;min-height:34px;padding:.3rem .65rem}.visual{position:relative;background:radial-gradient(ellipse at 47% 48%,#24373e 0%,#131e23 55%,#10181c 100%)}canvas{display:block;width:100%;height:clamp(390px,43vw,475px);touch-action:none}.workspace-note{position:absolute;bottom:8px;left:12px;right:12px;pointer-events:none;text-align:center;color:#a5bbc2;font-size:.73rem;letter-spacing:.03em}.canvas-fallback{padding:18px;margin:0;color:var(--muted)}
+.mode-readout{padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;background:#172126}.mode-readout strong{color:var(--aqua)}.mode-readout.candidate strong{color:var(--amber)}.controls{padding:11px 12px;background:#151e23;border-top:1px solid var(--line);border-radius:0 0 8px 8px}.sliders{display:grid;grid-template-columns:1.35fr repeat(3,1fr);gap:11px}.slider label{display:flex;justify-content:space-between;gap:5px;font-size:.82rem;color:var(--muted)}.slider output{font-variant-numeric:tabular-nums;color:var(--text)}.hotkeys{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.hotkeys button{font-size:.81rem}.quick #expand{background:var(--aqua);color:#101b1a;border-color:var(--aqua);font-weight:730}.quick #expand:hover{background:#b8f8e9}
+.sidebar{display:grid;gap:12px}.catalog h2,.detail h2{font-size:.79rem;margin:0}.catalog-head,.detail-head{padding:11px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}.catalog-head small{color:var(--muted);letter-spacing:.08em}.legend{display:flex;flex-wrap:wrap;gap:5px 10px;margin:0;padding:8px 12px;list-style:none;font-size:.72rem;color:var(--muted);border-bottom:1px solid var(--line)}.legend span,.p-dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.3em;background:currentColor;align-self:center}.verified-installed{color:var(--aqua)}.supported-unverified{color:var(--amber)}.platform-reference{color:var(--grey)}.legend .supported-unverified{background:transparent;border:1px solid currentColor}
+.part-group{padding:6px 8px}.part-group+.part-group{border-top:1px solid #283940}.part-group h3{color:var(--muted);font-size:.62rem;margin:2px 4px 4px}.parts button{width:100%;text-align:left;background:transparent;border:1px solid transparent;min-height:32px;padding:4px 5px;display:grid;grid-template-columns:1.45rem 1fr .55rem;align-items:center;gap:4px;font-size:.82rem}.parts button:hover,.parts button[aria-pressed=true]{background:#1d3436;border-color:#467873}.parts .idx{color:var(--muted);font-size:.68rem}.parts .p-dot{margin:0}
+.detail-content{padding:11px 12px 13px}.detail h3{font-size:1.25rem;line-height:1.15;margin:.5rem 0}.tag{display:inline-block;padding:3px 6px;border:1px solid currentColor;border-radius:3px;font-size:.62rem;letter-spacing:.07em}.detail p{margin:.4rem 0 .65rem;color:#c3ced0;font-size:.88rem}.detail dl,.route dl{margin:0}.detail dt,.route dt{font-weight:700;font-size:.76rem;color:#e1eeed}.detail dd,.route dd{color:var(--muted);margin:1px 0 8px;font-size:.86rem}.detail ul,.sources ul{margin:.4rem 0 0;padding-left:17px}.detail li,.sources li{margin:.15rem 0;overflow-wrap:anywhere;font-size:.83rem}.small-btn{font-size:.75rem;min-height:32px;padding:.3rem .5rem}
+.lower{margin-top:26px}.heading{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px;margin:0 0 12px}.heading h2{font-size:clamp(1.5rem,4vw,2.4rem);line-height:1.05;letter-spacing:-.04em;margin:.3rem 0 0}.routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.route,.gate,.sources{padding:13px}.route h3{font-size:1.09rem;margin:.3rem 0}.route .verdict{margin:.1rem 0 10px;color:#f4d59e;font-weight:700}.route button{margin-top:3px}.followup{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:10px}.gate h3,.sources h3{margin:0 0 .35rem}.gate p,.sources p{color:var(--muted);font-size:.85rem;margin:.35rem 0}.check{display:flex;gap:8px;align-items:center;font-size:.87rem;margin:.55rem 0}.limits{margin:10px 0 0;color:var(--muted)}.limits ul{padding-left:20px}.limits summary{cursor:pointer;width:fit-content;font-weight:700}.fallback{padding:13px;border:1px solid var(--line);border-radius:5px}.fallback dt{font-weight:650;margin-top:5px}.fallback dd{margin-left:0;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:740px){.workbench,.followup{grid-template-columns:minmax(0,1fr)}.snapshot{text-align:left}.hero{display:block;padding-top:18px}.snapshot{display:flex;gap:5px 10px;align-items:baseline;flex-wrap:wrap;margin-top:10px}.snapshot span{font-size:.8rem}.stage-top{padding:7px 8px}.stage-top .mono{font-size:.64rem}.seg button{padding:.34rem .45rem;font-size:.78rem}canvas{height:clamp(355px,57vh,414px)}.sidebar{grid-template-columns:1fr}.detail{grid-row:1}.parts button{min-height:42px}.routes{grid-template-columns:minmax(0,1fr)}.sliders{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-readout{padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;background:#172126}.mode-readout strong{color:var(--aqua)}.mode-readout.candidate strong{color:var(--amber)}.controls{padding:10px}.hotkeys button{padding:.38rem .55rem}.mast>span:nth-child(2){text-align:right;font-size:.63rem}}
+
+/* v2.1 guided workspace */
+.shell{width:100%;max-width:1500px;padding:0 clamp(12px,2vw,28px) 40px}
+.shell *{min-width:0}
+.mast{min-height:31px;gap:8px;flex-wrap:wrap;padding:4px 0}
+.version{border:1px solid #467873;border-radius:4px;padding:2px 6px;color:var(--aqua);white-space:nowrap}
+.hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 15px;padding:7px 0}
+.hero h1{font-size:clamp(1.55rem,2.6vw,2.32rem);letter-spacing:-.048em;line-height:1.03;margin:0 0 2px}
+.hero p,.snapshot{font-size:.79rem}.snapshot{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0}.snapshot strong{font-size:.87rem}
+.notice{font-size:.76rem;padding:4px 9px;margin-bottom:9px}
+.workbench{grid-template-columns:minmax(0,1fr) minmax(250px,310px);gap:10px}
+.sidebar{gap:8px}
+.stage-top{display:block;min-height:0;padding:7px 9px 6px}
+.guide{display:flex;gap:4px 16px;flex-wrap:wrap;list-style:none;margin:0 0 7px;padding:0;font-size:.76rem;color:#dce8e9;font-weight:650}
+.guide li{display:flex;align-items:center;gap:5px}.guide .step{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;border:1px solid #50736f;border-radius:4px;color:var(--aqua);font:650 .73rem ui-monospace,Consolas,monospace}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px}
+.toolbar .seg{display:flex;flex-wrap:wrap;gap:4px}.toolbar button{min-height:32px;padding:3px 7px;font-size:.79rem;line-height:1.2}
+.toolbar #expand{background:var(--aqua);color:#101b1a;border-color:var(--aqua);font-weight:730}.toolbar #expand:hover{background:#b8f8e9}
+.toolbar #zoom-in,.toolbar #zoom-out{min-width:32px}
+.workspace-note{position:static;text-align:left;font-size:.73rem;letter-spacing:0;color:#b6c9ce;margin:0;padding:4px 9px 5px;border-bottom:1px solid var(--line);pointer-events:auto}
+.workspace-note strong{color:var(--text)}
+canvas{height:clamp(225px,56vh,470px);cursor:grab}
+canvas[data-drag-mode=pan]{cursor:move}canvas[data-dragging=true]{cursor:grabbing}
+canvas:focus-visible{outline-offset:-3px}
+.mode-readout{padding:5px 9px}
+.controls{padding:5px 9px;background:#151e23}.controls summary{cursor:pointer;color:var(--muted);font-size:.79rem;font-weight:650;width:fit-content}.controls .sliders{padding:6px 2px}
+.detail-head,.catalog-head{padding:7px 10px;flex-wrap:wrap}.detail-content{padding:8px 10px}
+.detail h3{font-size:1.13rem;margin:.33rem 0}.detail p{margin:.32rem 0 .5rem}.detail dd{margin-bottom:6px}
+.detail-footer{padding:0 10px 8px;font-size:.82rem}.detail-footer a{display:inline-flex;align-items:center}
+.legend{padding:5px 10px;gap:3px 7px}.part-group{padding:3px 8px}.parts{padding:1px 3px 3px}.parts button{min-height:27px}
+.parts button:focus-visible{outline-offset:-2px}
+#clear:disabled,#isolate:disabled{opacity:.62;cursor:default}
+@media(min-width:901px){.parts{max-height:clamp(140px,31vh,285px);overflow-y:auto}.sidebar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+ .workbench,.followup,.routes,.sidebar{grid-template-columns:minmax(0,1fr)}
+ .detail{grid-row:auto}.shell{padding-inline:12px}.toolbar button,.parts button,.small-btn,.route button,.detail-footer a,.controls summary{min-height:44px}.toolbar #zoom-in,.toolbar #zoom-out{min-width:44px}
+ .toolbar button { min-inline-size:44px; min-block-size:44px; box-sizing:border-box; flex-shrink:0; }
+ .controls summary{padding-block:10px}.workspace-note{font-size:.72rem}
+ canvas{height:clamp(220px,40vh,360px)}
+}
+@media(max-width:480px){
+ .mast>span:nth-child(2){font-size:.62rem}.notice{line-height:1.25}
+ .guide{gap:3px 9px;font-size:.71rem;margin-bottom:5px}.guide .step{width:16px;height:16px}
+ .toolbar{gap:4px 6px}.toolbar button{padding-inline:6px}
+ .sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Compact desktop header: mast, hero and notice. */
+@media(min-width:901px){
+ .mast{min-height:24px;padding-block:2px;line-height:1.1}
+ .version{padding:0 5px}
+ .hero{padding-block:3px;gap:3px 10px}
+ .hero h1{font-size:clamp(1.45rem,1.85vw,1.9rem);line-height:1.02;margin:0 0 1px}
+ .hero p,.snapshot{line-height:1.2}
+ .notice{padding:2px 9px;font-size:.76rem;line-height:1.2;margin-bottom:6px}
+}
+
+/* 2.2 / one visual workspace, four modes */
+:root{--bg:#10171c;--panel:#172228;--line:#33474f}
+.shell{max-width:1700px}.workbench{grid-template-columns:minmax(0,1fr) minmax(230px,278px);gap:12px}
+.mast{border-color:#3b5158}.hero{margin:5px 0}.notice{background:transparent;border:0;padding-inline:0}
+.stage{overflow:hidden;border-radius:11px;background:#142026}
+.stage-top{padding:8px 10px}
+.toolbar{justify-content:space-between;gap:7px 12px}.toolbar button{min-height:35px}
+.toolbar .view-modes{gap:5px}.view-modes button{border-color:#455b63;background:#1b2b32}
+.view-modes button[aria-pressed=true]{color:#bff5e4;background:#1c413a;border-color:#76dbc1}
+.view-modes .learn,.candidate .learn{color:#ffe2aa;border-color:#876939}
+.toolbar .compact-icon{padding:4px 9px}
+.workspace-note{font-weight:500;color:#c2d4d9;padding:5px 10px}
+.visual{background:radial-gradient(ellipse at 50% 47%,#263a40,#152329 78%)}
+#diagram{height:clamp(325px,55vh,510px)}
+.mode-readout{min-height:28px;padding:5px 10px;line-height:1.3}
+.lesson{padding:7px 10px;display:flex;gap:8px 12px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#192b30;border-bottom:1px solid var(--line)}
+.lesson p{margin:0;font-size:.81rem;line-height:1.3}
+.lesson .kicker{display:block;color:var(--amber);margin-bottom:3px}
+.lesson-controls,.touch-controls{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.lesson-controls button,.touch-controls button{padding:4px 8px;font-size:.77rem;min-height:35px}
+.lesson-controls #play{background:#ffd18b;color:#1b2229;border-color:#ffd18b;font-weight:750}
+button:disabled{opacity:.55;cursor:default}
+.safety{background:#171f24;padding:6px 10px;color:#c3d1d4;font-size:.76rem;margin:0}
+.touch-controls{display:none}
+.advanced-options{display:flex;flex-wrap:wrap;gap:4px;padding:3px 0}
+.advanced-options button{font-size:.79rem;padding:4px 8px;min-height:33px}
+#focus-diagram{height:210px;cursor:default;touch-action:auto;background:radial-gradient(ellipse at center,#2c4248,#162329 80%)}
+.focus-caption{margin:0;padding:5px 10px 7px;color:#adc0c4;font-size:.73rem}
+#focus-title{color:#e9f0ed}
+.candidate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1;grid-row:2}
+.candidate{border:1px solid var(--line);border-radius:9px;background:#17242a;overflow:hidden}
+.candidate-main{position:relative;padding:7px 12px 9px;display:grid;grid-template-columns:minmax(92px,35%) minmax(0,1fr);gap:3px 10px;align-items:center}
+.candidate .learn{grid-column:2;justify-self:start;margin-top:3px;padding:4px 9px;min-height:35px;font-size:.8rem}
+.candidate h2{font-size:1.06rem;margin:.13rem 0;line-height:1.08}
+.candidate p{font-size:.8rem;color:#c1cfd2;margin:0;line-height:1.28}
+.candidate .kicker{font-size:.61rem;color:#ffd18b}
+.part-art{display:block;width:100%;min-height:58px;grid-row:span 2}
+.part-art text{fill:#b5ccd0;font:650 10px ui-monospace,Consolas,monospace}
+.retail{background:#121e23;border-top:1px solid #33474f;font-size:.77rem}
+.retail summary{cursor:pointer;padding:7px 12px;color:#d1dfdd;font-weight:650}
+.retail p,.retail ul{margin:5px 12px 10px}.retail ul{padding-left:18px}.retail li+li{margin-top:6px}
+.retail li span{display:block;color:#adc0c4}
+.sidebar{grid-column:2;grid-row:1 / span 2;align-content:start}
+@media(max-width:1100px){.workbench{grid-template-columns:minmax(0,1fr) minmax(215px,242px)}}
+@media(max-width:900px){
+ .workbench{grid-template-columns:minmax(0,1fr)}
+ .sidebar{grid-column:1;grid-row:3}.candidate-grid{grid-column:1;grid-row:2}
+ .toolbar{justify-content:flex-start}.toolbar button,.lesson-controls button,.advanced-options button,.touch-controls button,.candidate .learn{min-width:44px;min-height:44px}
+ .touch-controls{display:flex;padding:4px 8px;border-top:1px solid var(--line)}
+ .touch-controls button{flex:0 0 44px;font-size:1rem}.touch-controls span{margin-right:3px;font-size:.71rem;color:#c2d4d9}
+ #diagram{height:374px}#focus-diagram{height:clamp(230px,52vw,310px)}
+ #camera-workspace>.focus-panel{display:block}
+ .retail summary{min-height:44px;padding-block:12px}
+}
+@media(min-width:901px){#camera-workspace>.focus-panel{display:none}}
+@media(max-width:540px){
+ .candidate-grid{grid-template-columns:minmax(0,1fr)}
+ .hero p{font-size:.72rem}.hero{margin:2px 0}.hero h1{font-size:1.45rem}
+ .notice{white-space:normal;font-size:.69rem}.focus-caption{font-size:.7rem}
+ .stage-top{padding:6px}.toolbar{gap:4px}.toolbar button{padding:4px 6px;font-size:.72rem}
+ #diagram{height:364px}
+}
+.focus-panel{background:#17242a;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#focus-mobile:not(:empty){padding:6px 8px}
+#focus-desktop:empty,#focus-mobile:empty{display:none}
+@media (pointer:coarse){.touch-controls{display:flex;padding:4px 8px}.touch-controls button,.toolbar button,.lesson-controls button,.advanced-options button,.candidate .learn,.retail summary{min-height:44px;min-width:44px}}
+
+/* Repair 2.2.2: real hit boxes, including native disclosures. */
+.shell button,.shell summary,.detail-footer a{min-inline-size:44px;min-block-size:44px;box-sizing:border-box}
+.shell summary{align-content:center;max-inline-size:100%;overflow-wrap:anywhere}
+.shell button{white-space:normal;overflow-wrap:anywhere}
+.bench-key{display:flex;flex-wrap:wrap;align-items:center;gap:3px 11px;margin:0;padding:5px 10px;list-style:none;background:#16272d;border-top:1px solid var(--line);color:#d6e4e5;font-size:.73rem;line-height:1.3}
+.bench-key li{display:inline-flex;align-items:baseline;gap:4px}
+.bench-key b{font:700 .68rem ui-monospace,Consolas,monospace;color:#ffd18b}
+.bench-key .installed b{color:var(--aqua)}
+
+/* 2.2.3 | Two guided views, one hardware model. */
+.layer-nav,.run-head,.run-evidence,.run-upgrades{padding:8px 10px;background:#192b30;border-bottom:1px solid var(--line)}
+.layer-nav p,.run-head p,.run-evidence p,.run-upgrades p{margin:0;font-size:.8rem;line-height:1.35;color:#c0d1d5}
+.timeline-controls,.layer-stops,.run-arms{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.timeline-controls button,.layer-stops button,.run-arms button{font-size:.77rem;padding:4px 8px}
+.layer-stops{margin-bottom:6px}.layer-stops button span{font:750 .73rem ui-monospace,monospace;color:var(--aqua);margin-right:.33rem}
+.timeline-controls .main-action{background:#ffd18b;color:#192b30;border-color:#ffd18b;font-weight:750}
+.layer-scrub{display:flex;align-items:center;gap:8px;flex:1 1 160px;min-inline-size:0;max-inline-size:285px;padding-inline:2px}
+.layer-scrub label{font-size:.75rem;white-space:nowrap}.layer-scrub input{min-inline-size:44px;min-block-size:44px;margin:0}
+#layer-readout{margin-top:4px}#layer-readout strong{color:#eaf7f3}
+#camera-workspace[data-workspace=explore] #diagram{width:min(100%,674px);margin:auto}
+#camera-workspace[data-workspace=explore] .visual{background:radial-gradient(ellipse at center,#2b4348,#142127 79%)}
+.run-head{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#camera-workspace[data-workspace=run] .visual canvas{touch-action:auto;cursor:default}
+#camera-workspace[data-workspace=run] .touch-controls,#camera-workspace[data-workspace=run] .controls,#camera-workspace[data-workspace=run] #diagram-help,#camera-workspace[data-workspace=run] #mode-readout,#camera-workspace[data-workspace=run] #rotate-mode,#camera-workspace[data-workspace=run] #pan-mode,#camera-workspace[data-workspace=run] #fit,#camera-workspace[data-workspace=run] #reset{display:none}
+.run-head h2{font-size:1.12rem;margin:0;line-height:1.2}.run-head .kicker{color:#ffd18b}
+.run-head .timeline-controls{flex-basis:100%}.run-arms button{white-space:normal}
+.run-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(255px,1fr);background:#152329}
+.run-layout #diagram{height:100%;min-height:375px;max-height:480px}
+.run-layout .visual{align-content:center}
+.run-flow{margin:0;padding:8px 10px;list-style:none;background:#111e24;border-left:1px solid var(--line)}
+.run-node{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;color:#c1d0d4;background:#192a30;border:1px solid #455a61;border-radius:6px;padding:3px 7px;font-size:.72rem;line-height:1.23}
+.run-node .run-index{grid-row:span 2;color:#acc3c8;font-size:.64rem;margin-block:2px}
+.run-node strong{color:#eef4f2;font-size:.82rem}
+.run-node[aria-current=step]{border-color:#90f2d7;color:#e7fff8;background:#1b4140}
+.run-node[aria-current=step] .run-index:before{content:"\25B8  ";color:#90f2d7}
+.run-node output{display:block}.run-node p{margin:0}
+.run-edge{display:block;width:22px;height:19px;margin:auto;color:#587780}
+.run-edge path{stroke:currentColor;fill:none;stroke-width:1.6}.run-edge circle{fill:#ffd18b;stroke:#2c1d0a;stroke-width:.65}
+.run-edge[data-active=true]{color:#8dd8ce}
+#worker-map,#return-map{grid-column:2;max-width:242px;width:100%;display:block;height:45px}
+#return-map{height:24px}
+#worker-map path,#return-map path{fill:none;stroke:#76b2ad;stroke-width:1.4}
+#worker-map circle,#return-map circle{fill:#ffd18b}
+#worker-map text,#return-map text{fill:#eaf4ee;font:700 9px ui-monospace,monospace}
+.run-evidence{border-block:1px solid var(--line);background:#19292f}
+.run-evidence summary{cursor:pointer;width:fit-content;font-size:.77rem;color:#c2d9de}
+.run-evidence strong,.run-upgrades strong{color:#e6f6f0}
+.run-results{display:flex;flex-wrap:wrap;gap:5px 12px;margin:5px 0;color:#aae9d9;font:700 .82rem/1.3 ui-monospace,monospace}
+.run-evidence code{overflow-wrap:anywhere}
+.run-upgrades{background:#152329}.run-upgrades header{display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap;margin-bottom:6px}
+.run-upgrade-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.run-upgrade{border:1px solid var(--line);border-radius:6px;padding:6px;background:#1a292f}
+.run-upgrade h3{margin:0;font-size:.8rem}.run-upgrade svg{display:block;width:min(100%,250px);height:46px}
+.run-upgrade svg text{font:700 10px ui-monospace,monospace;fill:#d1e6e4}
+.run-upgrade [data-proposed]{stroke:#ffd18b;stroke-dasharray:3 2;fill:#273534}
+.run-cpu{margin-top:6px!important;border-left:2px solid #8398a0;padding-left:8px}
+@media(max-width:900px){.run-layout{grid-template-columns:minmax(0,1fr)}.run-layout #diagram{height:260px;min-height:0}.run-flow{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:460px){.run-upgrade-grid{grid-template-columns:minmax(0,1fr)}.layer-nav,.run-head{padding-inline:6px}.layer-stops button,.timeline-controls button{padding-inline:6px}.layer-scrub{max-inline-size:none}#camera-workspace[data-workspace=explore] #diagram{height:clamp(315px,46vh,370px)}}
+.public-story{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.1rem .15rem;color:var(--aqua)}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="mast"><span class="identity"><i class="sigil" aria-hidden="true"></i><span class="eyebrow">Project Optimus</span><span class="mono version">v2.2</span></span><a class="mono public-story" href="story.html">Read the project story <span aria-hidden="true">→</span></a></header>
+<section class="hero" aria-labelledby="title"><div><h1 id="title">Tiny PC parts bench.</h1><p>Example ThinkCentre M75q-1 Tiny</p></div><div class="snapshot"><strong>Working preview</strong><span>Schematic, not live telemetry</span></div></section>
+<div class="notice"><strong>Working preview: schematic, not live telemetry</strong><span>Not a repair guide. Some angles make fit and hard-drive shapes harder to read; a few mobile touch targets still need polish.</span></div>
+<section class="workbench" id="workbench" hidden aria-label="Interactive hardware teardown">
+<div class="stage" id="camera-workspace">
+
+<div class="stage-top">
+  <div class="toolbar" role="group" aria-label="Viewer modes and camera">
+    <div class="seg view-modes" role="group" aria-label="Viewer modes">
+      <button id="bench" aria-controls="diagram" aria-pressed="true">Parts bench</button>
+      <button id="explore" aria-controls="diagram" aria-pressed="false">Installed / Explore</button>
+      <button class="learn" id="learn-ssd" data-learn="ssd" aria-controls="diagram lesson" aria-pressed="false">Learn SSD</button>
+      <button class="learn" id="learn-ram" data-learn="ram" aria-controls="diagram lesson" aria-pressed="false">Learn RAM</button>
+    </div>
+    <div class="seg" role="group" aria-label="Command journey and camera">
+      <button id="run" aria-controls="diagram run-head run-flow" aria-pressed="false">Run a check</button>
+      <button id="rotate-mode" aria-controls="diagram" aria-pressed="true">Rotate</button><button id="pan-mode" aria-controls="diagram" aria-pressed="false">Pan</button>
+      <button id="fit" title="Fit the current layout at this angle">Fit</button><button id="reset" title="Restore the default camera in this mode">Reset view</button>
+    </div>
+  </div>
+</div>
+<p class="workspace-note" id="diagram-help"><strong>Drag</strong> to rotate or pan. <strong>Arrow keys</strong> orbit · <strong>Shift + arrows or drag</strong> pan. Select a part to inspect.</p>
+
+<section class="layer-nav" id="layer-nav" aria-label="Explore the hardware layers" hidden>
+ <div class="layer-stops" role="group" aria-label="Disassembly milestones">
+  <button type="button" data-layer="0" aria-pressed="true"><span>0</span>Closed</button>
+  <button type="button" data-layer="25" aria-pressed="false"><span>1</span>Upper lid</button>
+  <button type="button" data-layer="50" aria-pressed="false"><span>2</span>Upper parts</button>
+  <button type="button" data-layer="75" aria-pressed="false"><span>3</span>Underside access</button>
+  <button type="button" data-layer="100" aria-pressed="false"><span>4</span>Underside parts</button>
+ </div>
+ <div class="timeline-controls">
+  <button type="button" id="layer-back">Back</button><button type="button" id="layer-next">Advance</button>
+  <button type="button" id="layer-play" class="main-action">Play</button><button type="button" id="layer-replay">Replay</button>
+  <button type="button" id="layer-clear">Clear layer view</button>
+  <div class="layer-scrub"><label for="explode">Explode <output id="explode-value" for="explode"></output></label><input id="explode" type="range" min="0" max="100" value="0"></div>
+ </div>
+ <p id="layer-readout"><strong id="layer-title" aria-live="polite"></strong> <span id="layer-caption"></span></p>
+</section>
+
+<section class="run-head" id="run-head" aria-labelledby="run-title" hidden>
+ <div><h2 id="run-title">How a syntax check travels</h2><span class="kicker">Illustration, not live telemetry</span><p>Conceptual path, not a boot test or a hardware trace.</p></div>
+ <div class="run-arms" role="group" aria-label="Choose a worker-launch example"><button type="button" id="run-a" aria-pressed="true">A / Three launches</button><button type="button" id="run-b" aria-pressed="false">B / One launch</button></div>
+ <div class="timeline-controls" role="group" aria-label="Command playback">
+  <button type="button" id="run-home">Home</button><button type="button" id="run-previous">Previous</button><button type="button" id="run-next">Next</button>
+  <button type="button" class="main-action" id="run-play">Play</button><button type="button" id="run-replay">Replay</button><button type="button" id="run-exit">Exit</button>
+ </div>
+</section>
+<p class="visually-hidden" id="run-status" role="status" hidden></p>
+<div class="lesson" id="lesson" hidden>
+  <p><span class="kicker" id="lesson-count"></span><strong id="lesson-step" aria-live="polite"></strong></p>
+  <div class="lesson-controls" role="group" aria-label="Install playback">
+    <button id="play">Play</button><button id="previous">Previous</button><button id="next">Next</button><button id="replay">Replay</button><button id="exit">Exit</button>
+  </div>
+</div>
+<div id="viewer-layout"><div class="visual"><canvas id="diagram" tabindex="0" aria-label="3D exploded ThinkCentre schematic" aria-describedby="diagram-help">Select a part from the assembly index to inspect it without the 3D model.</canvas><p class="canvas-fallback" id="canvas-fallback" hidden>3D canvas is unavailable. Use the assembly index and upgrade decisions to inspect the hardware.</p></div>
+
+<ol class="run-flow" id="run-flow" aria-label="Five-beat command route" hidden>
+ <li class="run-node" data-run-node="0"><span class="run-index mono">01</span><strong>Power / Ready</strong><p>Assume the machine is on and ready.</p></li>
+ <li aria-hidden="true"><svg class="run-edge" data-connection="0" viewBox="0 0 22 19"><path d="M11 2v15m-4-4 4 4 4-4"/><circle cx="11" cy="9.5" r="3.6" hidden/></svg></li>
+ <li class="run-node" data-run-node="1"><span class="run-index mono">02</span><strong>Storage / Read</strong><p>Read the same three fixed HTML inputs in either version.</p></li>
+ <li aria-hidden="true"><svg class="run-edge" data-connection="1" viewBox="0 0 22 19"><path d="M11 2v15m-4-4 4 4 4-4"/><circle cx="11" cy="9.5" r="3.6" hidden/></svg></li>
+ <li class="run-node" data-run-node="2"><span class="run-index mono">03</span><strong>RAM / Hold</strong><p>Keep working data in memory for the check.</p></li>
+ <li aria-hidden="true"><svg class="run-edge" data-connection="2" viewBox="0 0 22 19"><path d="M11 2v15m-4-4 4 4 4-4"/><circle cx="11" cy="9.5" r="3.6" hidden/></svg></li>
+ <li class="run-node" data-run-node="3"><span class="run-index mono">04</span><strong>CPU / Check syntax</strong><p id="worker-caption"></p>
+  <svg id="worker-map" viewBox="0 0 242 45" role="img" aria-labelledby="worker-caption">
+   <g id="worker-map-a"><path d="M15 22 H47 L76 8 H147 L175 22 H204"/><path d="M15 22 H204"/><path d="M15 22 H47 L76 36 H147 L175 22 H204"/><text x="82" y="6">NODE 1</text><text x="82" y="20">NODE 2</text><text x="82" y="34">NODE 3</text></g>
+   <g id="worker-map-b" hidden><path d="M15 22 H204"/><text x="79" y="18">ONE NODE WORKER</text></g>
+   <circle cx="12" cy="22" r="2.6" data-worker-packet="0" hidden/><circle cx="12" cy="22" r="2.6" data-worker-packet="1" hidden/><circle cx="12" cy="22" r="2.6" data-worker-packet="2" hidden/>
+  </svg>
+ </li>
+ <li aria-hidden="true"><svg class="run-edge" data-connection="3" viewBox="0 0 22 19"><path d="M11 2v15m-4-4 4 4 4-4"/><circle cx="11" cy="9.5" r="3.6" hidden/></svg></li>
+ <li class="run-node" data-run-node="4"><span class="run-index mono">05</span><strong>Receipt / Return to storage</strong><p>Same outcome: PASS on the same three files. Save the receipt.</p>
+  <svg id="return-map" viewBox="0 0 242 24" aria-hidden="true"><path d="M52 12H166m-5-4 5 4-5 4"/><text x="1" y="15">RECEIPT</text><text x="173" y="15">DISK</text><circle cx="55" cy="12" r="3" hidden/></svg>
+ </li>
+</ol></div>
+
+<section id="run-evidence" class="run-evidence" aria-label="Illustrative comparison" hidden>
+ <p><strong>Same hardware; software change.</strong> Animation pacing is equal and is not a measurement.</p>
+ <div id="run-results" class="run-results" hidden aria-live="polite"><span>A / Three separate launches</span><span>B / One grouped launch</span><span>Same syntax-check outcome</span></div>
+ <details id="run-source"><summary>What the comparison does and does not show</summary>
+ <p>On the same hardware, the one-worker version finished this specific syntax check sooner in the controlled comparison. Both versions checked the same files without running their scripts. The animation illustrates the route; it does not replay raw results, break down time by part or predict another workload.</p>
+ </details>
+</section>
+<section id="run-upgrades" class="run-upgrades" aria-label="What an upgrade might change" hidden>
+ <header><strong>Test before changing parts.</strong><p>Measure the same real job before changing hardware.</p></header>
+ <div class="run-upgrade-grid">
+  <article class="run-upgrade"><h3>SSD → 02 Storage read</h3>
+   <svg viewBox="0 0 250 46" role="img" aria-label="Current hard drive, optional solid state drive">
+    <rect x="7" y="4" width="51" height="25" rx="3" fill="#49636b" stroke="#a7c4c8"/><circle cx="25" cy="16" r="8" fill="none" stroke="#cadbdf"/><path d="M43 25l-16-8 13-6" fill="none" stroke="#b4c7d2"/>
+    <path d="M78 16h30m-6-5 6 5-6 5" fill="none" stroke="#acd9cd"/><path data-proposed="" d="M126 11h69v4h4v-4h8v13h-81z"/>
+    <text x="7" y="43">500 GB HDD</text><text x="126" y="43">500/512 GB SSD</text>
+   </svg>
+   <p>Different medium, not a capacity leap. Consider if repeated disk waits hold up file reads. Confirm slot and retention first.</p>
+  </article>
+  <article class="run-upgrade"><h3>RAM → 03 Working headroom</h3>
+   <svg viewBox="0 0 250 46" role="img" aria-label="One installed memory module, optional second matching module">
+    <path d="M7 8h61v16h-27v-3h-4v3H7z" fill="#48766d" stroke="#a5d8cb"/><path d="M78 16h30m-6-5 6 5-6 5" fill="none" stroke="#acd9cd"/>
+    <path d="M126 8h53v16h-23v-3h-4v3h-26z" fill="#48766d" stroke="#a5d8cb"/><path data-proposed="" d="M184 8h53v16h-23v-3h-4v3h-26z"/>
+    <text x="7" y="43">16 GB</text><text x="126" y="43">32 GB IF FIT VERIFIED</text>
+   </svg>
+   <p>More capacity, not a speed promise. Consider only after repeated low free memory or paging under the workload.</p>
+  </article>
+ </div>
+ <p class="run-cpu"><strong>CPU / No upgrade recommended.</strong> SSD and RAM do not make this CPU faster at compute-heavy checks or local model token generation.</p>
+</section>
+<ul class="bench-key" id="layer-key" aria-label="Moved parts key" hidden></ul>
+<ul class="bench-key" id="bench-key" aria-label="Numbered parts key" hidden>
+  <li class="installed"><b>02</b> Example SATA HDD</li><li><b>03</b> Cooler</li>
+  <li class="installed"><b>06</b> Example RAM</li><li><b>07</b> Second SO-DIMM slot</li><li><b>08</b> M.2 2280 position</li>
+</ul>
+<div id="mode-readout" class="mode-readout" aria-live="polite"></div>
+<p class="safety" id="lesson-safety" hidden>Visual rehearsal, not a repair guide. Actual slot and retention are unverified. Power down, disconnect and use ESD precautions for physical work per the <a href="https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=94">Lenovo maintenance manual</a>.</p>
+<p class="safety" id="layer-safety" hidden>Schematic layer order, not exact fasteners or clearances. Slot condition is not verified. <a href="https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=94">Lenovo maintenance manual</a>.</p>
+<div class="touch-controls" role="group" aria-label="Touch orbit controls"><span>Orbit</span><button data-orbit="left" aria-label="Orbit left">←</button><button data-orbit="right" aria-label="Orbit right">→</button><button data-orbit="up" aria-label="Orbit up">↑</button><button data-orbit="down" aria-label="Orbit down">↓</button></div>
+<details class="controls"><summary>Advanced camera controls</summary>
+<div class="advanced-options">
+<button id="current" aria-pressed="true">Example configuration</button><button id="proposed" aria-pressed="false">Proposed positions</button>
+<button id="expand">Expand</button><button id="reassemble">Reassemble</button>
+<button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button>
+<button id="top-view">Top</button><button id="bottom-view">Underside</button><button id="front-view">Front</button><button id="isolate" aria-pressed="false">Isolate</button></div>
+<div class="sliders">
+<div class="slider"><label for="zoom">Zoom <output id="zoom-value" for="zoom"></output></label><input id="zoom" type="range" min="60" max="160" value="100"></div>
+<div class="slider"><label for="yaw">Yaw <output id="yaw-value" for="yaw"></output></label><input id="yaw" type="range" min="-180" max="180" value="-32"></div>
+<div class="slider"><label for="pitch">Pitch <output id="pitch-value" for="pitch"></output></label><input id="pitch" type="range" min="-90" max="90" value="25"></div>
+</div></details>
+<div id="focus-mobile"></div>
+</div>
+<section class="candidate-grid" aria-label="Illustrated upgrade candidates">
+<article class="candidate">
+  <div class="candidate-main">
+    <svg class="part-art" viewBox="0 0 244 100" role="img" aria-labelledby="ssd-art"><title id="ssd-art">M-key SSD schematic: narrow board, keyed gold contacts, and retention cutout at the opposite end</title>
+      <path d="M24 33H216V43H206V49H216V69H24V62A11 11 0 0 0 24 40Z" fill="#254139" stroke="#ffc779" stroke-width="2" stroke-dasharray="5 2"/>
+      <path d="M205 36H216M205 39H216M205 53H216M205 57H216M205 61H216M205 65H216" stroke="#ffc779" stroke-width="2"/>
+      <path d="M52 38H93V64H52ZM101 38H142V64H101ZM162 41H183V60H162Z" fill="#101c23" stroke="#698286"/>
+      <path d="M24 22H216M24 17V26M216 17V26M226 33V69M222 33H230M222 69H230" stroke="#90a8ae"/>
+      <text x="120" y="16" text-anchor="middle">80 mm</text><text x="120" y="89" text-anchor="middle">22 mm wide · M-key</text>
+    </svg>
+    <div><span class="kicker">Storage / candidate</span><h2>M.2 2280 NVMe</h2><p>Consider an SSD if repeat runs wait on disk.</p></div>
+    <button class="learn launch" type="button" data-learn="ssd">Learn SSD <span aria-hidden="true">↗</span></button>
+  </div>
+  <details class="retail"><summary>Open SSD fit and spec notes</summary>
+    <p>Look for the M.2 2280 form factor and PCIe NVMe interface if repeat runs justify the change. Check the slot, retainer and clearance first.</p>
+    <ul><li><a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Tiny/ThinkCentre_M75q_Tiny_Spec.html">Lenovo platform specifications</a> <span>Family-level support is not confirmation of a mount or fit on any individual unit.</span></li>
+    <li><a href="https://ssd.skhynix.com/gold_p31/">SK hynix Gold P31 specifications</a> <span>One example of the interface and dimensions to compare, not a fit guarantee or a shopping recommendation.</span></li></ul>
+  </details>
+</article>
+<article class="candidate">
+  <div class="candidate-main">
+    <svg class="part-art" viewBox="0 0 244 100" role="img" aria-labelledby="ram-art"><title id="ram-art">DDR4 SO-DIMM schematic: wide edge contacts, offset key and two separate end cutouts</title>
+      <path d="M41 20H203V34H195V45H203V72H144V64H136V72H41V45H49V34H41Z" fill="#254139" stroke="#ffc779" stroke-width="2" stroke-dasharray="5 2"/>
+      <path d="M54 59H133M147 59H190" stroke="#ffc779" stroke-width="5" stroke-dasharray="2 3"/>
+      <path d="M61 29H84V50H61ZM92 29H115V50H92ZM124 29H147V50H124ZM156 29H179V50H156Z" fill="#101c23" stroke="#698286"/>
+      <path d="M140 75V81M45 48V78H67M199 48V78H179" fill="none" stroke="#90a8ae" stroke-dasharray="3 2"/>
+      <text x="120" y="94" text-anchor="middle">DDR4 · offset key</text>
+    </svg>
+    <div><span class="kicker">Memory / candidate</span><h2>DDR4 SO-DIMM</h2><p>Consider RAM only if low memory or hard faults recur.</p></div>
+    <button class="learn launch" type="button" data-learn="ram">Learn RAM <span aria-hidden="true">↗</span></button>
+  </div>
+  <details class="retail"><summary>Open memory fit and spec notes</summary>
+    <p>Compare DDR4 SO-DIMM specifications against the memory already fitted. Check for a free position and intact clips before considering a second module.</p>
+    <ul><li><a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Tiny/ThinkCentre_M75q_Tiny_Spec.html">Lenovo platform specifications</a> <span>Check the CPU-dependent memory speed and platform capacity before choosing parts.</span></li></ul>
+  </details>
+</article>
+</section>
+<aside class="sidebar" aria-label="Example hardware">
+<div id="focus-desktop"><section class="focus-panel" id="focus-panel" aria-labelledby="focus-title"><div class="detail-head"><h2 class="mono" id="focus-title">Featured / example SO-DIMM</h2><span class="kicker">Close-up</span></div><canvas id="focus-diagram" role="img" aria-labelledby="focus-title" aria-describedby="focus-caption"></canvas><p class="focus-caption" id="focus-caption"></p></section></div>
+<section class="detail" aria-labelledby="detail-title"><div class="detail-head"><h2 class="mono" id="detail-title">Part notes</h2><button class="small-btn" id="clear">Clear selection</button></div><div class="detail-content" id="part-detail" aria-live="polite"></div><div class="detail-footer"><a href="#decisions">Upgrade decisions</a></div></section>
+<section class="catalog" aria-labelledby="catalog-title"><div class="catalog-head"><h2 class="mono" id="catalog-title">Assembly index</h2><small class="mono">10 parts</small></div><ul class="legend" aria-label="Part legend"><li><span class="verified-installed"></span>In example configuration</li><li><span class="supported-unverified"></span>Supported / unverified</li><li><span class="platform-reference"></span>Platform reference</li></ul><div class="parts" id="parts"></div></section>
+</aside>
+</section>
+<section class="lower" id="decisions" hidden aria-labelledby="decision-title"><div class="heading"><div><div class="kicker">Decision sequence / spend $0 by default</div><h2 id="decision-title">Measure before you buy.</h2></div><p class="muted">Candidate view is not a purchase, install, or proof of fit.</p></div>
+<div class="routes" id="routes"></div>
+<div class="followup"><section class="gate"><h3>Before an approved change</h3><p>Working checklist only. Boxes reset when you reopen the file.</p><label class="check"><input type="checkbox" autocomplete="off">Repeatable baseline recorded</label><label class="check"><input type="checkbox" autocomplete="off">Physical slot, retainer and clearance verified</label><label class="check"><input type="checkbox" autocomplete="off">Independent backup verified</label><label class="check"><input type="checkbox" autocomplete="off">Separate approval obtained</label></section><section class="sources"><h3>Manufacturer and visual references</h3><p>Source links are optional; the schematic and guidance work offline. Manufacturer sources describe the platform, not the observed condition of an individual unit.</p><ul id="sources-list"></ul></section></div>
+<details class="limits"><summary>What this cannot verify</summary><ul id="limitations"></ul></details>
+</section>
+<section id="text-fallback" class="fallback" aria-label="Text-only hardware guide">
+<h2>Text-only hardware guide</h2><p><strong>Example configuration:</strong> a 500 GB mechanical SATA hard drive, one 16 GB DDR4-2666 SO-DIMM, and an Athlon PRO 300GE (2 cores, 4 threads, 3.4 GHz) with shared Vega 3 graphics. This is not an inventory of the reader’s machine.</p>
+<dl><dt>Upper assembly</dt><dd>Top cover, 500GB SATA hard drive, cooling assembly and separate WLAN position beneath the drive caddy. Actual WLAN card presence is unknown.</dd><dt>Center assembly</dt><dd>System board and the example Athlon PRO 300GE APU.</dd><dt>Lower assembly</dt><dd>Example 16 GB SO-DIMM, second SO-DIMM position, M.2 NVMe storage position and bottom cover. The physical module position and condition of the second slot are unverified.</dd></dl>
+<p><strong>Hold and measure:</strong> Repeat the same representative job and compare elapsed time, disk activity or wait, memory pressure and CPU before spending. One available-memory/CPU sample is not a baseline.</p>
+<p><strong>SSD:</strong> Consider a 500GB or 1TB single-sided 2280 PCIe Gen3 x4 drive without a heatsink only if repeated I/O wait or sustained disk activity explains the slowdown. Confirm vacancy, retainer, clearance, independent backup and rollback first. <strong>RAM:</strong> Consider one matching 16GB DDR4-2666 260-pin, 1.2V, CL19 non-ECC unbuffered SO-DIMM only if low memory or paging persists, and physically verify the free slot and clips. <strong>Skip:</strong> No internal GPU, APU, board or cooler upgrade is recommended for inference.</p>
+<p><a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Tiny/ThinkCentre_M75q_Tiny_Spec.html">Lenovo platform specifications</a> · <a href="https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=60">Lenovo board diagram</a> · <a href="https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=82">Upper WLAN reference</a> · <a href="https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=94">Lower storage and RAM reference</a> · <a href="https://ssd.skhynix.com/gold_p31/">Gold P31 SSD specification</a>.</p>
+
+<p><strong>Explore:</strong> Remove the upper lid schematically, then park the HDD/caddy and cooler to expose the WLAN position and APU reference. The separate lower cover exposes the installed 16 GB memory and potential second RAM/2280 storage positions. These are not physical repair steps.</p>
+<p><strong>Command journey:</strong> Ready → storage reads three fixed files → RAM holds working data → Node checks syntax on the CPU → equivalent check result returns to storage. Either use three launches or group all files into one. The grouped version finished this one job sooner on unchanged hardware. The sequence is an illustration, not a hardware trace or a whole-machine speed claim.</p>
+</section>
+<noscript><p class="muted">JavaScript is off. The text-only hardware guide above does not require it.</p></noscript>
+</div>
+<script type="application/json" id="hardware-data">
+{
+  "device": {
+    "name": "Example ThinkCentre M75q-1 Tiny",
+    "dimensionsMm": [
+      179,
+      183,
+      34.5
+    ]
+  },
+  "sources": [
+    {
+      "id": "psref",
+      "label": "Lenovo ThinkCentre M75q Tiny platform specifications",
+      "url": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Tiny/ThinkCentre_M75q_Tiny_Spec.html"
+    },
+    {
+      "id": "hmm",
+      "label": "Lenovo M75q-1 Tiny Hardware Maintenance Manual: system board diagram",
+      "url": "https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=60"
+    },
+    {
+      "id": "hmm-wlan",
+      "label": "Lenovo M75q-1 manual: Wi-Fi card under the upper drive caddy",
+      "url": "https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=82"
+    },
+    {
+      "id": "hmm-storage",
+      "label": "Lenovo M75q-1 manual: lower memory and M.2 storage access",
+      "url": "https://download.lenovo.com/pccbbs/thinkcentre_pdf/m75q-1_hmm.pdf#page=94"
+    },
+    {
+      "id": "service",
+      "label": "Lenovo M75q-1 removal and replacement videos",
+      "url": "https://pcsupport.lenovo.com/us/en/products/desktops-and-all-in-ones/thinkcentre-m-series-desktops/m75q-1/solutions/ht509593"
+    },
+    {
+      "id": "ssd",
+      "label": "SK hynix Gold P31 specifications",
+      "url": "https://ssd.skhynix.com/gold_p31/"
+    },
+    {
+      "id": "anatomy",
+      "label": "Anatomy (visual reference)",
+      "url": "https://github.com/wheresryan22/anatomy"
+    },
+    {
+      "id": "img2threejs",
+      "label": "img2threejs (visual reference)",
+      "url": "https://github.com/img2threejs/img2threejs"
+    },
+    {
+      "id": "teardown",
+      "label": "Teardown (visual reference)",
+      "url": "https://github.com/elvarofficial/teardown"
+    }
+  ],
+  "components": [
+    {
+      "id": "cover-top",
+      "label": "Top cover",
+      "layer": "top",
+      "status": "platform-reference",
+      "current": "Removable upper cover shown in Lenovo service documentation.",
+      "recommendation": "Keep the cover; no swap.",
+      "fitCheck": "Check the Lenovo service reference for the cover and its retention method before any physical inspection.",
+      "sourceIds": [
+        "hmm",
+        "service"
+      ]
+    },
+    {
+      "id": "hdd",
+      "label": "500GB SATA hard drive",
+      "layer": "top",
+      "status": "verified-installed",
+      "current": "The example configuration uses a 500 GB mechanical SATA hard drive. Lenovo documents this drive form factor for the platform.",
+      "recommendation": "Keep it as a data drive or rollback option after making an independent backup.",
+      "fitCheck": "A planned migration should verify the actual caddy, cable, backup and rollback path first.",
+      "sourceIds": [
+        "hmm",
+        "psref"
+      ]
+    },
+    {
+      "id": "cooler",
+      "label": "Cooling assembly",
+      "layer": "top",
+      "status": "platform-reference",
+      "current": "Lenovo documents the upper cooling assembly; its actual condition was not observed.",
+      "recommendation": "Do not replace it without diagnostic evidence.",
+      "fitCheck": "Check sustained temperatures or fan symptoms first, then confirm assembly type and clearance with the service guide before any separately approved intervention.",
+      "sourceIds": [
+        "hmm",
+        "service"
+      ]
+    },
+    {
+      "id": "apu",
+      "label": "Athlon PRO 300GE and Vega 3",
+      "layer": "center",
+      "status": "verified-installed",
+      "current": "Athlon PRO 300GE, 2 cores / 4 threads at 3.4 GHz, with integrated Radeon Vega 3 shared graphics.",
+      "recommendation": "Keep the APU; there is no conventional PCIe slot for an internal GPU.",
+      "fitCheck": "Factory processor options do not establish swap compatibility. BIOS, cooling and power requirements may differ.",
+      "sourceIds": [
+        "psref",
+        "hmm"
+      ]
+    },
+    {
+      "id": "board",
+      "label": "Lenovo system board",
+      "layer": "center",
+      "status": "platform-reference",
+      "current": "Lenovo documents the system board and slot families; the schematic is not a board survey.",
+      "recommendation": "Keep the board; no upgrade recommended.",
+      "fitCheck": "Check the type-specific board drawing before relying on any connector or placement; the schematic is not to scale.",
+      "sourceIds": [
+        "psref",
+        "hmm"
+      ]
+    },
+    {
+      "id": "ram1",
+      "label": "Example 16 GB DDR4 SO-DIMM",
+      "layer": "bottom",
+      "status": "verified-installed",
+      "current": "The example has one 16 GB DDR4-2666 SO-DIMM. Its physical position is not represented as verified.",
+      "recommendation": "Match the existing module only if repeated measurements justify more memory.",
+      "fitCheck": "Identify the occupied slot, then match the existing module’s speed, timings, voltage and form factor before any purchase decision.",
+      "sourceIds": [
+        "psref",
+        "hmm-storage"
+      ]
+    },
+    {
+      "id": "ram2",
+      "label": "Second SO-DIMM position",
+      "layer": "bottom",
+      "status": "supported-unverified",
+      "current": "Lenovo documents two DDR4 SO-DIMM positions and up to 32 GB based on its memory offerings. The current slot position and condition are not verified.",
+      "recommendation": "Consider one matching 16GB module only if repeated representative runs show sustained low available memory or paging.",
+      "fitCheck": "Physically confirm the free position and intact retaining clips before purchase. Do not infer the installed module's location from software.",
+      "sourceIds": [
+        "psref",
+        "hmm",
+        "hmm-storage"
+      ]
+    },
+    {
+      "id": "nvme",
+      "label": "M.2 NVMe storage position",
+      "layer": "bottom",
+      "status": "supported-unverified",
+      "current": "Lenovo documents M.2 2280 PCIe Gen3 x4 SSD support up to 1TB alongside 2.5-inch SATA support; actual slot vacancy and mount were not observed.",
+      "recommendation": "If repeated I/O wait or disk activity explains the slowdown, consider a 500GB or 1TB single-sided 2280 NVMe drive without a heatsink.",
+      "fitCheck": "Verify actual vacancy, the 2280 retainer and clearance per the Lenovo manual before purchase. Do not buy an oversized heatsink.",
+      "sourceIds": [
+        "psref",
+        "hmm",
+        "service",
+        "ssd",
+        "hmm-storage"
+      ]
+    },
+    {
+      "id": "wlan",
+      "label": "Separate M.2 WLAN position",
+      "layer": "top",
+      "status": "platform-reference",
+      "current": "The Lenovo manual locates the separate WLAN M.2 position beneath the upper HDD caddy; the actual card was not verified.",
+      "recommendation": "Do not use the WLAN position as a storage or GPU path.",
+      "fitCheck": "Use Lenovo's Wi-Fi card reference to distinguish the upper WLAN position from the lower 2280 storage slot; do not infer whether a card is fitted.",
+      "sourceIds": [
+        "psref",
+        "hmm",
+        "hmm-wlan",
+        "service"
+      ]
+    },
+    {
+      "id": "cover-bottom",
+      "label": "Bottom cover",
+      "layer": "bottom",
+      "status": "platform-reference",
+      "current": "The separate bottom cover is shown in Lenovo service information.",
+      "recommendation": "Keep the cover; no replacement as an upgrade.",
+      "fitCheck": "Confirm the lower access cover and retention method in the type-specific service reference before any separately approved inspection.",
+      "sourceIds": [
+        "hmm",
+        "service",
+        "hmm-storage"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "hold",
+      "title": "Hold and measure",
+      "decision": "Do not spend until the same workload points to a bottleneck.",
+      "trigger": "There is no controlled, repeatable workload evidence of a storage or memory bottleneck.",
+      "candidate": "Keep current hardware and select one representative build or automation job.",
+      "benefit": "A trustworthy as-is baseline makes it possible to separate I/O delays, paging and compute limits.",
+      "limits": "A single resource snapshot is not evidence of a bottleneck. Drive health and sustained thermals are not established here.",
+      "preflight": "Define the same job, input, concurrency and comparable run conditions. Record elapsed time, CPU, available memory and paging, disk activity or I/O wait, and available health indicators.",
+      "verification": "Run the same job several times. Compare the recorded as-is baseline with the same job after any separately approved change."
+    },
+    {
+      "id": "ssd",
+      "title": "SSD if storage is the bottleneck",
+      "decision": "Conditional first spend, not an order.",
+      "trigger": "Repeated representative runs show I/O wait or sustained disk activity linked to the slow phases of the job.",
+      "candidate": "Example specification to compare: single-sided M.2 2280 NVMe PCIe Gen3 x4 without a tall heatsink, 500 GB or 1 TB within the documented offering.",
+      "benefit": "May reduce storage wait and improve storage-bound work.",
+      "limits": "No speed gain is guaranteed. Lenovo documents up to 1TB; actual vacancy, mount and clearance are unverified.",
+      "preflight": "Confirm slot vacancy, a 2280 retainer and clearance using the service guide. Verify an independent backup and plan migration and rollback.",
+      "verification": "After an approved install, confirm the new drive boots, verify the original rollback path, and rerun the same job repeatedly to compare elapsed time and disk wait."
+    },
+    {
+      "id": "ram",
+      "title": "RAM if memory pressure persists",
+      "decision": "Conditional second spend, not an order.",
+      "trigger": "Repeated representative runs at normal concurrency show sustained low available memory or paging. One free-memory sample is not enough.",
+      "candidate": "If the existing module matches: one 16 GB DDR4-2666 260-pin, 1.2 V, non-ECC unbuffered SO-DIMM. Verify actual timings before choosing a part.",
+      "benefit": "May reduce paging and give concurrent jobs more headroom.",
+      "limits": "It will not fix CPU-limited work; software did not confirm the position or physical fit of the free slot.",
+      "preflight": "Use Lenovo service documentation to verify the physical slot is free and its clips are intact. Confirm module specifications match before purchase.",
+      "verification": "After an approved install, confirm 32GB is recognized, run a memory test, and repeat the same concurrent workload to compare paging and elapsed time."
+    },
+    {
+      "id": "skip-compute",
+      "title": "Skip internal compute swaps",
+      "decision": "Do not buy an internal GPU, APU, board or cooler as an inference upgrade.",
+      "trigger": "If a controlled run shows heavy inference is compute-bound or exceeds practical limits, use another machine or an authorized hosted service.",
+      "candidate": "Use the Tiny for lightweight jobs and route heavy inference to a more capable machine or an authorized hosted service.",
+      "benefit": "Avoids spending on an uncertain platform swap.",
+      "limits": "No conventional internal GPU slot. Other factory processor offerings do not imply compatibility with any given configuration.",
+      "preflight": "Do not assume a supported factory offering is approved as a swap. Pick an authorized alternative that meets workload and data constraints.",
+      "verification": "If evaluated separately, compare the same workload against its latency and quality targets; no internal swap is needed."
+    }
+  ],
+  "limitations": [
+    "Working preview: fit and hard-drive visuals and some mobile controls still need polish.",
+    "Layout is a schematic, not a repair guide. Lenovo dimensions are 179 x 183 x 34.5 mm without feet.",
+    "The example configuration illustrates component roles. Mounts, retaining hardware and actual slot occupancy were not physically checked.",
+    "The command playback is not telemetry or a hardware comparison. It does not establish a sustained load profile or an uptime guarantee."
+  ]
+}
+
+</script>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('hardware-data').textContent);
+const parts=Object.fromEntries(data.components.map((p,i)=>[p.id,{...p,index:i+1}]));
+const labels={'cover-top':'Upper lid',hdd:'SATA HDD',cooler:'Cooling',apu:'APU / Vega',board:'System board',ram1:'16 GB RAM',ram2:'RAM position',nvme:'2280 storage',wlan:'WLAN position','cover-bottom':'Lower lid'};
+const colors={'verified-installed':'#77e3cc','supported-unverified':'#f4c379','platform-reference':'#b9c5cc'};
+const statuses={'verified-installed':'In example configuration','supported-unverified':'Supported / unverified','platform-reference':'Platform reference'};
+const origins={
+ 'cover-top':[0,17,0,152,-35,-23], hdd:[-34,10,33,78,15,-20], cooler:[42,11,-21,73,10,24], wlan:[-44,3,36,34,12,-13],
+ apu:[40,3,-25,22,0,23], board:[0,0,0,0,0], ram1:[-38,-4,-21,-39,2,-23],ram2:[-38,-4,20,-60,8,-16],
+ nvme:[44,-4,5,-76,8,21],'cover-bottom':[0,-16,0,-113,0]
+};
+const initial={yaw:-32,pitch:25,zoom:100,explode:40};
+const state={...initial,yaw:-7,pitch:66,explode:0,panX:0,panY:0,dragMode:'rotate',selected:null,mode:'current',workspace:'bench',isolated:false};
+const canvas=$('diagram');
+let ctx;try{ctx=canvas.getContext('2d')}catch{}
+const model={}, clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const g=(tag,content,cls)=>{const el=document.createElement(tag);if(content!=null)el.textContent=content;if(cls)el.className=cls;return el};
+const sourceById=Object.fromEntries(data.sources.map(s=>[s.id,s]));
+function sourceLink(id){
+ const s=sourceById[id];
+ const a=g('a',s.label);a.href=s.url;return a;
+}
+function addTerm(dl,t,d){dl.append(g('dt',t),g('dd',d))}
+for(const [layer,title] of [['top','01 Upper assembly'],['center','02 Center plane'],['bottom','03 Lower assembly']]){
+ const group=g('section',null,'part-group');group.append(g('h3',title,'mono'));
+ data.components.filter(p=>p.layer===layer).forEach(p=>{
+  const b=g('button'), id=p.id;b.dataset.part=id;b.setAttribute('aria-pressed','false');
+  b.setAttribute('aria-label',p.label+' · '+statuses[p.status]);
+  const dot=g('span',null,'p-dot '+p.status);dot.setAttribute('aria-hidden','true');
+  b.append(g('span',String(parts[id].index).padStart(2,'0'),'idx mono'),g('span',p.label),dot);
+  b.addEventListener('click',()=>select(id));group.append(b);
+ });
+ $('parts').append(group);
+}
+const routeTarget={ssd:'nvme',ram:'ram2','skip-compute':'apu'};
+data.routes.forEach((r,i)=>{
+ const node=g('article',null,'route');node.id='route-'+r.id;
+ node.append(g('div','Route 0'+(i+1),'kicker'),g('h3',r.title),g('p',r.decision,'verdict'));
+ const dl=g('dl');[['Trigger',r.trigger],['Candidate',r.candidate],['What changes',r.benefit],['What it won’t solve / prove',r.limits],['Before spending',r.preflight],['Afterward: same-workload check',r.verification]].forEach(([t,d])=>addTerm(dl,t,d));
+ node.append(dl);
+ if(routeTarget[r.id]){
+  const b=g('button','Inspect '+labels[routeTarget[r.id]]);b.type='button';b.onclick=()=>{
+   if(r.id==='ssd'||r.id==='ram')workspace('learn-'+r.id,b);
+   select(routeTarget[r.id]);$('camera-workspace').scrollIntoView({block:'start'});if(!ctx)$('part-detail').scrollIntoView({block:'start'});
+   if(r.id==='ssd'||r.id==='ram')$('play').focus({preventScroll:true});
+   else document.querySelector('[data-part="'+routeTarget[r.id]+'"]').focus({preventScroll:true});
+  };node.append(b);
+ }
+ $('routes').append(node);
+});
+data.sources.forEach(s=>{const n=g('li');n.append(sourceLink(s.id));$('sources-list').append(n)});
+data.limitations.forEach(l=>$('limitations').append(g('li',l)));
+function showDetails(){
+ for(const b of document.querySelectorAll('[data-part]'))b.setAttribute('aria-pressed',String(b.dataset.part===state.selected));
+ $('clear').disabled=!state.selected;$('isolate').disabled=!state.selected;
+ $('isolate').setAttribute('aria-pressed',String(state.isolated));
+ $('isolate').textContent=state.isolated?'Show all':'Isolate';
+ const d=$('part-detail'), p=parts[state.selected];d.replaceChildren();
+ if(!p){
+  d.append(g('h3','Example hardware at a glance'),g('p','500 GB mechanical hard drive · one 16 GB DDR4-2666 module · Athlon PRO 300GE with Vega 3. Select a part or numbered label to see its role and fit checks.'),g('p','Configuration and vendor specifications do not establish physical fit. Slot occupancy and retaining hardware remain unknown.'));
+  return;
+ }
+ d.dataset.partId=p.id;
+ d.append(g('span',statuses[p.status],'tag mono '+p.status),g('h3',p.label));
+ if(state.mode==='proposed'&&p.status==='supported-unverified')d.append(g('p','Proposed geometry only. Fit and occupancy are unverified; nothing is bought or installed.'));
+ d.append(g('p',p.current));const dl=g('dl');addTerm(dl,'Recommendation',p.recommendation);addTerm(dl,'Fit check',p.fitCheck);d.append(dl);
+ const ul=g('ul');p.sourceIds.forEach(id=>{const li=g('li');li.append(sourceLink(id));ul.append(li)});d.append(ul);
+}
+function select(id){
+ const reframe=state.isolated&&state.selected!==id;
+ state.selected=id||null;
+ if(!id){state.isolated=false;delete $('part-detail').dataset.partId}
+ showDetails();
+ if(reframe)fitView();else draw();
+}
+function modeReadout(){
+ const r=$('mode-readout'), learning=isLearning(), proposed=state.mode==='proposed';
+ r.classList.toggle('candidate',learning||proposed);
+ const label=learning?'Preview only · ':state.workspace==='bench'?'Laid out · ':proposed?'Proposed · ':'Installed / Explore · ';
+ const text=learning?'SATA HDD and 16 GB example RAM stay in place. No fit or performance is verified.':
+ state.workspace==='explore'?'Numbers identify moved parts and fixed landmarks. Dashed marks denote an unverified position or proposed part.':
+ state.workspace==='bench'?'Dotted leaders return covers to the chassis. Upper caddy normally covers WLAN; RAM and M.2 are accessed from below.':
+ proposed?'Dashed positions are optional upgrades, not installed hardware.':'Assembled relationship shown schematically. Move the camera or expand the assembly.';
+ r.replaceChildren(g('strong',label),document.createTextNode(text));
+}
+function mode(m){
+ if(state.workspace!=='explore')workspace('explore');
+ state.mode=m;modeReadout();for(const k of ['current','proposed'])$(k).setAttribute('aria-pressed',String(m===k));showDetails();draw();
+}
+$('current').onclick=()=>mode('current');$('proposed').onclick=()=>mode('proposed');
+
+$('isolate').onclick=()=>{if(state.selected){
+ const id=state.selected;if(state.workspace!=='explore')workspace('explore');
+ state.selected=id;state.isolated=!state.isolated;showDetails();fitView();
+}};
+$('clear').onclick=()=>select(null);
+const knobs=['explode','zoom','yaw','pitch'];
+const fitCamera={panX:0,panY:0,zoom:100};
+function view(change={},canonical=false){
+ if(state.workspace==='explore'&&!canonical&&Object.keys(change).some(k=>['yaw','pitch','panX','panY','zoom'].includes(k)))layerFree=true;
+ Object.assign(state,change);
+ knobs.forEach(k=>{$(k).value=state[k];$(k+'-value').value=state[k]+(k==='yaw'||k==='pitch'?'\u00b0':'%')});
+ $('rotate-mode').setAttribute('aria-pressed',String(state.dragMode==='rotate'));
+ $('pan-mode').setAttribute('aria-pressed',String(state.dragMode==='pan'));
+ canvas.dataset.dragMode=state.dragMode;
+ syncLayer();draw();
+}
+function fitView(change={}){view({...change,...fitCamera},!Object.hasOwn(change,'yaw')&&!Object.hasOwn(change,'pitch'))}
+function zoomBy(amount){view({zoom:clamp(state.zoom+amount,60,160)})}
+function panTo(x,y){
+ const {width,height}=canvas.getBoundingClientRect();
+ view({panX:Number.isFinite(x)?clamp(x,-2*width,2*width):0,panY:Number.isFinite(y)?clamp(y,-2*height,2*height):0});
+}
+function wrapYaw(n){return (((Math.round(n)+180)%360)+360)%360-180}
+knobs.forEach(k=>$(k).addEventListener('input',e=>{
+ const change={[k]:+e.target.value};
+ if(k==='explode'){stopLesson();if(state.isolated){state.isolated=false;showDetails()}setLayer(change.explode)}else view(change);
+}));
+$('rotate-mode').onclick=()=>view({dragMode:'rotate'});
+$('pan-mode').onclick=()=>view({dragMode:'pan'});
+$('expand').onclick=()=>goLayer(100);
+$('reassemble').onclick=()=>goLayer(0);
+$('top-view').onclick=()=>fitView({yaw:0,pitch:90});
+$('bottom-view').onclick=()=>fitView({yaw:0,pitch:-90});
+$('front-view').onclick=()=>fitView({yaw:0,pitch:0});
+$('fit').onclick=()=>fitView();
+$('zoom-in').onclick=()=>zoomBy(10);
+$('zoom-out').onclick=()=>zoomBy(-10);
+$('reset').onclick=()=>{
+ if(state.workspace==='explore'){clearLayerView();return}
+ state.isolated=false;
+ state.selected=isLearning()?timelines[lessonKey()].id:null;
+ if(!state.selected)delete $('part-detail').dataset.partId;
+ const angles=state.workspace==='bench'?benchAngles:isLearning()?lessonAngles:{...initial,explode:0};
+ showDetails();fitView({...angles,dragMode:'rotate'});
+};
+
+function face(id,verts,c,soft=false){(model[id]??=[]).push({verts,c,soft})}
+function prism(id,poly,b,t,palette,soft=false){
+ const low=poly.map(([x,z])=>[x,b,z]), high=poly.map(([x,z])=>[x,t,z]);
+ face(id,low,palette[2]||palette[0],soft);face(id,high.slice().reverse(),palette[0],soft);
+ for(let i=0;i<poly.length;i++){const j=(i+1)%poly.length;
+ face(id,[low[i],high[i],high[j],low[j]],palette[i%2?1:2]||palette[0],soft)}
+}
+function box(id,x,y,z,w,h,d,p,c=0,soft=false){
+ const l=x-w/2,r=x+w/2,f=z+d/2,b=z-d/2;
+ const poly=c?[[l+c,b],[r-c,b],[r,b+c],[r,f-c],[r-c,f],[l+c,f],[l,f-c],[l,b+c]]:[[l,b],[r,b],[r,f],[l,f]];
+ prism(id,poly,y-h/2,y+h/2,p,soft)
+}
+function circle(id,x,y,z,r,h,p,n=24,soft=false){
+ prism(id,Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI;return [x+r*Math.cos(a),z+r*Math.sin(a)]}),y-h/2,y+h/2,p,soft);
+}
+const jet=['#26333d','#151e24','#1d2a33'], lid=['#37444e','#243039','#1c2731'], dark=['#202b33','#152027','#17252c'];
+const silver=['#a7bac1','#6a818c','#506773'], charcoal=['#30404b','#243440','#1b2a35'], black=['#292f38','#1c242e','#141e25'];
+const drill=['#172229','#172229','#172229'], mint=['#245d54','#163e38','#1e4d45'], chalk=['#e8e6d3','#9ca9a1','#c0c5b4'], gold=['#cda669','#997947','#856038'];
+const steel=['#586b78','#354855','#40535f'], blue=['#528b91','#30535b','#407781'];
+box('cover-top',0,0,0,179,3.6,183,lid,5);
+for(const x of [-88,88])box('cover-top',x,-5,0,2.9,10,170,jet,1);
+box('cover-top',0,-4,89,169,10,3.3,charcoal,1);box('cover-top',0,-4,-89,169,10,3.3,jet,1);
+for(let i=0;i<17;i++)box('cover-top',38+2.55*i,1.85,-53,1.05,.11,32,drill,.4,true);
+for(let i=0;i<12;i++)box('cover-top',-76+4.5*i,-3,91,2.15,3.2,.2,drill,.15,true);
+box('cover-top',-66,2.02,71,12,.34,5,['#a3433d','#783532','#773631'],.6,true);
+box('cover-top',48,-3,91,13,4.7,.43,drill,.4,true);box('cover-top',62,-3,91,7,4.7,.43,drill,.4,true);
+box('cover-top',74,-3,91,3.8,2,.45,['#7eead0','#456c69','#456c69'],.5,true);
+
+box('hdd',0,-2,0,78,3,104,steel,4);box('hdd',0,1,0,68,8,99,silver,3);
+box('hdd',-2,5.08,4,49,.17,66,chalk,2,true);box('hdd',-2,5.2,15,27,.1,2.3,blue,0,true);
+for(let i=0;i<15;i++)box('hdd',-14+i*1.4,5.23,-7,i%3===0?.85:.45,.1,10,drill,0,true);
+for(const [x,z] of [[28,42],[-28,42],[28,-42],[-28,-42]])circle('hdd',x,5.15,z,2,.3,steel,12,true);
+box('hdd',14,-1,-51,25,3,3,black);for(let i=0;i<8;i++)box('hdd',5+i*2.2,.58,-52,1.1,.2,2,gold,0,true);
+
+box('cooler',-3,-4,0,76,2,72,steel,7);
+box('cooler',8,-1,-38,51,3,21,silver,2);
+for(let i=0;i<13;i++)box('cooler',-15+i*3.65,2,-39,1.2,4,20,steel);
+circle('cooler',-3,1,0,35,8,jet,36);
+circle('cooler',-3,5.05,0,28.2,.2,drill,36,true);
+for(let i=0;i<11;i++){
+ const a=i*Math.PI*2/11, xy=(r,t)=>[-3+r*Math.cos(a+t),r*Math.sin(a+t)];
+ prism('cooler',[xy(9,0),xy(19,.06),xy(26,.23),xy(26,.47),xy(18,.36),xy(8,.3)],5.12,5.9,steel,true);
+}
+circle('cooler',-3,5.9,0,9.2,1.9,black,26);
+circle('cooler',-3,6.94,0,3.3,.18,blue,16,true);
+
+box('apu',0,0,0,45,2,45,steel,2);
+box('apu',0,2,0,36,2.5,36,mint,2);
+box('apu',0,4,0,28,2,28,silver,2);
+box('apu',0,5.03,0,15,.12,4,charcoal,0,true);
+for(let i=0;i<7;i++)box('apu',-13+i*4.4,3.28,15,2.1,.12,1.2,gold,0,true);
+
+box('board',0,0,0,166,2.2,169,['#2d5557','#253f49','#24464c'],5);
+for(const [x,z] of [[-76,-77],[76,-77],[-76,77],[76,77]])circle('board',x,1.22,z,3,.22,gold,12,true);
+for(const [x,z,w,d] of [[-59,-56,27,19],[-55,15,18,18],[9,27,18,12],[54,43,26,19],[6,-37,22,14],[-23,-14,15,13]])box('board',x,1.85,z,w,1.4,d,black,1);
+for(let i=0;i<12;i++){
+ box('board',-67+i*7,1.2,-21+i*3.3,13,.2,.5,['#5e7772','#425958','#425958'],0,true);
+ box('board',-11+i*4,1.18,30-i, .48,.15,18,['#557371','#405e5c','#405e5c'],0,true);
+}
+for(const [x,w] of [[-64,19],[-39,19],[-14,13],[7,18],[33,21],[62,18]]){
+ box('board',x,3.3,-81,w,6,12,silver,1);box('board',x,3.4,-87.05,w-5,3.3,.16,black,.4,true)
+}
+for(let i=0;i<15;i++)box('board',-4+3*i,1.3,49+(i%2)*7,1.7,.6,2.6,chalk,0,true);
+// Approximate front I/O housings; a landmark, not a connector survey.
+for(const [x,w] of [[35,13],[53,9],[67,6]]){
+ box('board',x,2.8,82,w,5,9,steel,.6);
+ box('board',x,2.8,86.6,w-2,2.8,.13,drill,.3,true);
+}
+
+// Schematic keyed contours in model millimetres. Concave faces are ear-clipped,
+// rather than triangle-fanned, so the drawn key and end cutouts stay open.
+function keyedPlate(id,poly,b,t,palette){
+ const left=poly.map((_,i)=>i);
+ const cross=([ax,az],[bx,bz],[cx,cz])=>(bx-ax)*(cz-az)-(bz-az)*(cx-ax);
+ const triangles=[];
+ while(left.length>3){
+  const k=left.findIndex((j,i)=>{
+   const a=left[(i+left.length-1)%left.length],c=left[(i+1)%left.length];
+   return cross(poly[a],poly[j],poly[c])>0.0001&&!left.some(n=>n!==a&&n!==j&&n!==c&&cross(poly[a],poly[j],poly[n])>=0&&cross(poly[j],poly[c],poly[n])>=0&&cross(poly[c],poly[a],poly[n])>=0);
+  });
+  if(k<0)throw new Error('Non-simple keyed outline: '+id);
+  triangles.push([left[(k+left.length-1)%left.length],left[k],left[(k+1)%left.length]]);
+  left.splice(k,1);
+ }
+ triangles.push(left);
+ const at=(i,y)=>[poly[i][0],y,poly[i][1]];
+ for(const tri of triangles){
+  face(id,tri.map(i=>at(i,b)),palette[0],true);
+  face(id,tri.slice().reverse().map(i=>at(i,t)),palette[0],true);
+ }
+ for(let i=0;i<poly.length;i++){
+  const j=(i+1)%poly.length;face(id,[at(i,b),at(i,t),at(j,t),at(j,b)],palette[i%2+1]);
+ }
+}
+const ramContour=[[-34,-15],[34,-15],[34,-7],[31,-7],[31,-3],[34,-3],[34,15],[9,15],[9,12],[6,12],[6,15],[-34,15],[-34,-3],[-31,-3],[-31,-7],[-34,-7]];
+const ssdContour=[[-11,-40],[3,-40],[3,-37],[6,-37],[6,-40],[11,-40],[11,40],[3.5,40],[2.5,37.5],[0,36.5],[-2.5,37.5],[-3.5,40],[-11,40]];
+function memory(id){
+ keyedPlate(id,ramContour,-.9,.9,mint);
+ for(let i=0;i<4;i++)box(id,-25+i*16.5,-1.7,-2,11,1.75,12,black,1);
+ for(let i=0;i<24;i++){
+  const x=-31+i*2.7;if(x>4.8&&x<10.2)continue;
+  box(id,x,-.96,12.6,1.15,.14,3.1,gold,0,true);
+ }
+ box(id,-3,-1,-11,40,.12,1.6,chalk,0,true);
+}
+memory('ram1');memory('ram2');
+keyedPlate('nvme',ssdContour,-.85,.85,blue);
+box('nvme',0,-1.5,-12,16,1.55,25,black,1);
+box('nvme',0,-1.5,11,16,1.6,13,charcoal,1);
+box('nvme',0,-.95,-29,12,.16,4,chalk,0,true);
+for(let i=0;i<9;i++){
+ const x=-9+i*2.25;if(x>2&&x<7)continue;
+ box('nvme',x,-.95,-38,1.1,.15,3.1,gold,0,true);
+}
+const sockets={ram2:[],nvme:[]};
+for(const id of Object.keys(sockets)){
+ const candidate=model[id];model[id]=[];
+ if(id==='ram2'){
+  box(id,-13,-.45,14.3,36,1.8,5.3,charcoal,1);
+  box(id,21,-.45,14.3,23,1.8,5.3,charcoal,1);
+  box(id,7.5,-1.2,14.1,2,1.7,5.2,steel);
+  for(const x of [-35,35]){
+   box(id,x,-.68,1.6,2.4,1.6,21,steel,.8);box(id,x*.95,-.55,-8,4.5,1.5,3,steel);
+  }
+  for(let i=0;i<15;i++){
+   const x=-28+i*4;if(x>5&&x<10)continue;
+   box(id,x,-1.4,13.7,1.2,.22,2.6,gold,0,true);
+  }
+ }else{
+  box(id,0,-.42,-40,25,2.6,6,black,1.2);
+  for(let i=0;i<8;i++){
+   const x=-8+i*2.25;if(x>2&&x<7)continue;
+   box(id,x,-1.8,-38.5,1.15,.2,2,gold,0,true);
+  }
+  circle(id,0,-.48,40,3.8,1.1,steel,14);
+  circle(id,0,-1.12,40,2,.22,drill,14,true);
+ }
+ sockets[id]=model[id];model[id]=candidate;
+}
+
+box('wlan',0,0,0,25,2,18,charcoal,1.4);
+box('wlan',0,.95,5,18,2.5,5,steel,1);
+for(let i=0;i<6;i++)box('wlan',-7+i*2.8,1.07,-4,1.2,.19,5,gold,0,true);
+for(const x of [-10,10])circle('wlan',x,1.16,1,1.55,.35,gold,12,true);
+
+box('cover-bottom',0,0,0,177,2.4,180,jet,5);
+for(const x of [-86,86])box('cover-bottom',x,3,0,2,6,170,lid,1);
+for(const [x,z] of [[-68,-71],[68,-71],[-68,71],[68,71]])box('cover-bottom',x,-2.5,z,19,3,10,steel,2);
+for(let i=0;i<16;i++)box('cover-bottom',-60+4.2*i,-1.21,-43,1.15,.1,28,drill,.4,true);
+box('cover-bottom',-41,-1.24,38,38,.1,16,steel,1,true);
+
+
+const lessonAngles={yaw:0,pitch:-78,zoom:100,explode:0};
+const benchAngles={yaw:-7,pitch:66,zoom:100,explode:0};
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const duration=5200;
+const timelines={
+ ssd:{id:'nvme',poses:[
+  [83,17,62,.24],[37,14,44,.19],[0,7,17,.12],[0,0,0,0]
+ ],titles:[
+  '01 / Orient','02 / Align','03 / Connect','04 / Seated'
+ ],steps:[
+  'Find the M.2 socket and the opposite retainer.',
+  'Align the M-key; keep the retainer notch opposite.',
+  'Connect the keyed edge with the far end raised.',
+  'Seated in the schematic; SATA HDD stays installed.'
+ ]},
+ ram:{id:'ram2',poses:[
+  [-86,20,37,-.26],[-48,18,14,-.19],[0,10,-7,-.09],[0,0,0,0]
+ ],titles:[
+  '01 / Orient','02 / Align','03 / Connect','04 / Seated'
+ ],steps:[
+  'Find the second SO-DIMM slot beside example RAM.',
+  'Match the offset key, not the end cutouts.',
+  'Connect the keyed edge; the slot clips stay fixed.',
+  'Seated in the schematic; example RAM stays installed.'
+ ]}
+};
+let timelineTime=0,playing=false,raf=0,generation=0,returnView=null,returnFocus=null;
+const lessonKey=()=>state.workspace.startsWith('learn-')?state.workspace.slice(6):null;
+const isLearning=()=>Boolean(lessonKey());
+
+const zeroPose=[0,0,0];
+const stagedMoves=[
+ {},
+ {'cover-top':[248,22,15]},
+ {'hdd':[-210,29,-100],'cooler':[-116,27,181]},
+ {'cover-bottom':[-280,-22,113]},
+ {'ram1':[-113,-19,158],'nvme':[92,-18,-162]}
+];
+// Explicit cumulative world poses; the starts are the original coordinates.
+const stagedPoses=stagedMoves.reduce((all,change)=>
+ [...all,{...all.at(-1),...change}],[]);
+const layerTitles=['Closed','Upper lid','Upper parts','Underside access','Underside parts'];
+const layerCaptions=[
+ 'Start with the front ports as a landmark.',
+ 'The upper lid slides right. Find the HDD and cooler.',
+ 'The HDD and cooler park separately. WLAN and APU references stay on the board.',
+ 'The bottom cover parks separately. Front ports mark the same edge on the underside.',
+ 'Park the installed RAM for this illustration. The dashed 2280 module is proposed; its target and the second RAM position remain on the board.'
+];
+const layerLabelsText={'hdd':'HDD + caddy','cooler':'Cooler','apu':'Fixed APU','wlan':'WLAN position','ram1':'Installed RAM','ram2':'Second SO-DIMM position','nvme':'Proposed SSD / 2280 target','cover-bottom':'Bottom cover'};
+function stageKey(n){return [[],['cover-top','hdd','cooler'],['cover-top','hdd','cooler','apu','wlan'],['cover-top','cover-bottom','ram1','ram2','nvme'],['cover-top','cover-bottom','hdd','cooler','ram1','ram2','nvme']][n]}
+const layerAngles=[
+ [0,33],[0,70],[0,70],[0,-74],[0,-74]
+];
+let layerFree=false,runTime=0,runArm='A',runReturn=null,lastRunBeat=-1;
+const beatCount=4;
+const runDuration=8000,layerDuration=7600;
+const layerStep=()=>Math.min(4,Math.floor(state.explode/25+1e-6));
+const runBeat=()=>Math.min(4,Math.floor(runTime*4+.5));
+const blend=(a,b,t)=>a+(b-a)*t;
+function layerSample(percent){
+ const q=clamp(percent,0,100)/25;
+ const n=Math.floor(q),next=Math.min(n+1,4),u=q-n;
+ return [n,next,u];
+}
+function layerFrame(percent){
+ const [n,next,u]=layerSample(percent);
+ return {yaw:blend(layerAngles[n][0],layerAngles[next][0],u),pitch:blend(layerAngles[n][1],layerAngles[next][1],u)};
+}
+function partPose(id,percent=state.explode){
+ const [n,next,u]=layerSample(percent);
+ return (stagedPoses[n][id]||zeroPose).map((a,i)=>blend(a,(stagedPoses[next][id]||zeroPose)[i],u));
+}
+function syncLayer(){
+ if(state.workspace!=='explore')return;
+ const n=layerStep();
+ const visible=stageKey(n);
+ if($('layer-key').dataset.key!==visible.join(',')){
+  $('layer-key').dataset.key=visible.join(',');
+  $('layer-key').replaceChildren(...visible.map(id=>{
+   const li=g('li',null,parts[id].status==='verified-installed'?'installed':null);
+   li.append(g('b',partNumber(id)),g('span',layerLabelsText[id]||labels[id]));return li;
+  }));
+ }
+ $('layer-key').hidden=!ctx||!visible.length;
+ if($('layer-title').textContent!==layerTitles[n])$('layer-title').textContent=layerTitles[n];
+ if($('layer-caption').textContent!==layerCaptions[n])$('layer-caption').textContent=layerCaptions[n];
+ for(const b of document.querySelectorAll('[data-layer]'))b.setAttribute('aria-pressed',String(+b.dataset.layer===n*25));
+ $('layer-play').textContent=playing?'Pause':'Play';
+ $('layer-back').disabled=state.explode===0;$('layer-next').disabled=state.explode===100;
+ canvas.dataset.layerPlaying=String(playing);
+ canvas.dataset.layerStep=n;canvas.dataset.layerCanonical=String(!layerFree);
+ canvas.dataset.reducedMotion=String(reduced.matches);
+}
+function setLayer(percent,{canonical=true}={}){
+ const time=reduced.matches?Math.round(percent/25)*25:percent;
+ if(canonical||!layerFree)layerFree=false;
+ const camera=layerFree?{}:{...layerFrame(time),...fitCamera};
+ view({...camera,explode:time},!layerFree);
+}
+function goLayer(percent){
+ if(state.workspace!=='explore')workspace('explore');
+ stopLesson(); state.isolated=false; showDetails();setLayer(clamp(percent,0,100));
+}
+function setRunTime(time){
+ runTime=clamp(time,0,1);
+ syncRun();
+ if(lastRunBeat!==runBeat()){lastRunBeat=runBeat();draw()}
+}
+const flow=$('run-flow');
+const routeEdges=[...flow.querySelectorAll('[data-connection]')];
+const commandNodes=[...flow.querySelectorAll('[data-run-node]')];
+const workerPackets=[...flow.querySelectorAll('[data-worker-packet]')];
+const runNames=['Ready','Storage read','Working memory','CPU syntax check','Receipt saved'];
+function syncRun(){
+ if(state.workspace!=='run')return;
+ const n=runBeat(),count=runArm==='A'?3:1,clock=runTime*4;
+ const moving=playing&&!reduced.matches;
+ $('run-a').setAttribute('aria-pressed',String(runArm==='A'));
+ $('run-b').setAttribute('aria-pressed',String(runArm==='B'));
+ $('run-play').textContent=playing?'Pause':'Play';$('run-previous').disabled=runTime===0;$('run-next').disabled=runTime===1;
+ $('run-results').hidden=runTime!==1;
+ const workerText=count===3?'Three separate Node launches, one file per worker.':'One Node launch checks all three files.';
+ if($('worker-caption').textContent!==workerText)$('worker-caption').textContent=workerText;
+ $('worker-map-a').setAttribute('hidden','');$('worker-map-b').setAttribute('hidden','');
+ $(count===3?'worker-map-a':'worker-map-b').removeAttribute('hidden');
+ commandNodes.forEach((node,i)=>{if(i===n)node.setAttribute('aria-current','step');else node.removeAttribute('aria-current')});
+ if($('run-status').textContent!==runNames[n])$('run-status').textContent=runNames[n];
+ // Position is a pure function of time, including while paused.
+ const edgeProgress=runTime>=1?1:clock-Math.floor(clock);
+ routeEdges.forEach((edge,i)=>{
+  const active=i===Math.min(3,Math.floor(clock));
+  const token=edge.querySelector('circle');
+  edge.dataset.active=String(active);
+  token.toggleAttribute('hidden',!active);
+  token.setAttribute('cy',String(reduced.matches?9.5:3+13*edgeProgress));
+ });
+ const local=clamp(clock-2.5,0,1),x=blend(16,203,reduced.matches?.5:local);
+ for(const [i,token] of workerPackets.entries()){
+  let y=22;
+  if(runArm==='A')y+= (i-1)*14*clamp(Math.min((x-47)/29,(175-x)/28),0,1);
+  token.toggleAttribute('hidden',n!==3||i>=count);
+  token.setAttribute('cx',x);token.setAttribute('cy',y);
+ }
+ const back=$('return-map').querySelector('circle');
+ back.toggleAttribute('hidden',n!==4);
+ back.setAttribute('cx',String(blend(54,163,reduced.matches?.5:clamp((clock-3.5)*2,0,1))));
+ Object.assign(flow.dataset,{beat:n,time:runTime.toFixed(5),arm:runArm,workerPaths:count,playing:String(playing),reducedMotion:String(reduced.matches),moving:String(moving)});
+}
+function chooseArm(arm){
+ if(runArm===arm)return;
+ stopLesson();runArm=arm;setRunTime(0);
+}
+
+function stageIndex(t=timelineTime){return Math.min(3,Math.floor(t*3+1e-6))}
+function syncLesson(){
+ const lesson=timelines[lessonKey()];if(!lesson)return;
+ const n=stageIndex(),count=$('lesson-count'),step=$('lesson-step');
+ if(count.textContent!==lesson.titles[n])count.textContent=lesson.titles[n];
+ if(step.textContent!==lesson.steps[n])step.textContent=lesson.steps[n];
+ $('previous').disabled=timelineTime===0;$('next').disabled=timelineTime===1;
+ $('play').textContent=playing?'Pause':'Play';
+ $('diagram').dataset.lessonTime=timelineTime.toFixed(5);
+ $('diagram').dataset.lessonStep=n;
+ $('diagram').dataset.lessonPlaying=String(playing);
+ $('diagram').dataset.reducedMotion=String(reduced.matches);
+}
+
+function syncPlayback(){syncLesson();syncLayer();syncRun()}
+function stopLesson(){
+ playing=false;generation++;
+ if(raf)cancelAnimationFrame(raf);
+ raf=0;syncPlayback();
+}
+function setTime(time){timelineTime=clamp(time,0,1);syncLesson();draw()}
+function playSequence(from=null){
+ const key=state.workspace;
+ const spec=key==='explore'?{
+  value:()=>state.explode/100,write:t=>setLayer(t*100,{canonical:false}),steps:4,ms:layerDuration
+ }:key==='run'?{
+  value:()=>runTime,write:setRunTime,steps:4,ms:runDuration
+ }:isLearning()?{
+  value:()=>timelineTime,write:setTime,steps:3,ms:duration
+ }:null;
+ if(!spec)return;
+ stopLesson();
+ if(key==='explore'&&state.isolated){state.isolated=false;showDetails()}
+ if(from!==null||spec.value()>=1)spec.write(from??0);
+ const start=spec.value(),token=generation;let first=null,lastDraw=-Infinity;
+ playing=true;syncPlayback();
+ const tick=now=>{
+  if(token!==generation||state.workspace!==key||!playing)return;
+  if(first===null)first=now;
+  if(now-lastDraw>=33){
+   lastDraw=now;
+   const progress=clamp(start+(now-first)/spec.ms,0,1);
+   const value=reduced.matches?Math.floor(progress*spec.steps+1e-6)/spec.steps:progress;
+   if(value!==spec.value())spec.write(value);
+   if(value>=1){stopLesson();return}
+  }
+  raf=requestAnimationFrame(tick);
+ };
+ raf=requestAnimationFrame(tick);
+}
+const playLesson=playSequence;
+function stepLayer(direction){
+ const time=state.explode/25;
+ goLayer((direction<0?Math.ceil(time-1e-6)-1:Math.floor(time+1e-6)+1)*25);
+ if($(direction<0?'layer-back':'layer-next').disabled)$('layer-play').focus();
+}
+function stepRun(direction){
+ stopLesson();
+ const t=runTime*beatCount;
+ setRunTime((direction<0?Math.ceil(t-1e-6)-1:Math.floor(t+1e-6)+1)/beatCount);
+ if($(direction<0?'run-previous':'run-next').disabled)$('run-play').focus();
+}
+function syncWorkspace(){
+ const lesson=isLearning(),explore=state.workspace==='explore',run=state.workspace==='run';
+ for(const id of ['bench','explore','learn-ssd','learn-ram','run'])$(id).setAttribute('aria-pressed',String(id===state.workspace));
+ $('lesson').hidden=$('lesson-safety').hidden=!lesson;
+ $('layer-nav').hidden=$('layer-safety').hidden=!explore;
+ if(!explore)$('layer-key').hidden=true;
+ $('viewer-layout').classList.toggle('run-layout',run);
+ for(const id of ['run-head','run-flow','run-status','run-evidence','run-upgrades'])$(id).hidden=!run;
+ $('bench-key').hidden=state.workspace!=='bench'||!ctx;
+ canvas.tabIndex=run?-1:0;
+ canvas.setAttribute('aria-label',run?'Top and underside hardware cutaways for the command illustration':'3D ThinkCentre schematic');
+ if(run)canvas.removeAttribute('aria-describedby');else canvas.setAttribute('aria-describedby','diagram-help');
+ for(const k of ['current','proposed'])$(k).setAttribute('aria-pressed',String(state.mode===k));
+ $('camera-workspace').dataset.workspace=state.workspace;
+ canvas.dataset.workspace=state.workspace;
+ if(!lesson)for(const k of ['lessonTime','lessonStep','lessonPlaying','candidateBounds','socketBounds','socketAnchor','candidateAnchor','ghostBounds'])delete canvas.dataset[k];
+ if(!explore)for(const k of ['layerPlaying','layerStep','layerCanonical','layerWorld','layerFront','layerSockets'])delete canvas.dataset[k];
+ if(!run)delete canvas.dataset.commandActive;
+ syncPlayback();
+}
+function workspace(next,by=null){
+ if(next===state.workspace&&!isLearning())return;
+ const prior=state.workspace;
+ if(next==='run')runReturn={state:{...(isLearning()?returnView||state:state)},layerFree};
+ if(!isLearning()&&next.startsWith('learn-')){returnView={...state};returnFocus=by}
+ stopLesson();timelineTime=0;
+ if(next.startsWith('learn-')){
+  Object.assign(state,lessonAngles,{workspace:next,mode:'proposed',selected:timelines[next.slice(6)].id,isolated:false});
+ }else{
+  const angles=next==='explore'?{...layerFrame(0),explode:0}:benchAngles;
+  Object.assign(state,angles,{workspace:next,mode:'current',isolated:false});
+  returnView=returnFocus=null;
+ }
+ if(next==='explore')layerFree=false;
+ if(next==='run'){runTime=0;lastRunBeat=-1}
+ else if(prior==='run'&&!next.startsWith('learn-'))runReturn=null;
+ syncWorkspace();modeReadout();showDetails();fitView();
+}
+$('run').onclick=()=>workspace('run');
+$('run-a').onclick=()=>chooseArm('A');$('run-b').onclick=()=>chooseArm('B');
+$('run-home').onclick=()=>{stopLesson();setRunTime(0)};
+$('run-previous').onclick=()=>stepRun(-1);$('run-next').onclick=()=>stepRun(1);
+$('run-play').onclick=()=>playing?stopLesson():playSequence();$('run-replay').onclick=()=>playSequence(0);
+$('run-exit').onclick=()=>{
+ stopLesson();const back=runReturn;
+ runReturn=null;
+ if(back){Object.assign(state,back.state);layerFree=back.layerFree;syncWorkspace();modeReadout();showDetails();view({},true)}
+ else workspace('bench');
+ $('run').focus({preventScroll:true});
+};
+for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>goLayer(+b.dataset.layer);
+$('layer-back').onclick=()=>stepLayer(-1);$('layer-next').onclick=()=>stepLayer(1);
+$('layer-play').onclick=()=>playing?stopLesson():playSequence();$('layer-replay').onclick=()=>playSequence(0);
+$('layer-clear').onclick=clearLayerView;
+$('bench').onclick=()=>workspace('bench');
+$('explore').onclick=()=>workspace('explore');
+for(const button of document.querySelectorAll('[data-learn]'))button.addEventListener('click',()=>{
+ workspace('learn-'+button.dataset.learn,button);
+ if(button.classList.contains('launch')){
+  $('camera-workspace').scrollIntoView({block:'start'});$('play').focus({preventScroll:true});
+ }
+});
+$('play').onclick=()=>playing?stopLesson():playLesson();
+$('previous').onclick=()=>{stopLesson();setTime(Math.max(0,(Math.ceil(timelineTime*3-1e-6)-1)/3));if($('previous').disabled)$('play').focus()};
+$('next').onclick=()=>{stopLesson();setTime(Math.min(1,(Math.floor(timelineTime*3+1e-6)+1)/3));if($('next').disabled)$('play').focus()};
+$('replay').onclick=()=>playLesson(0);
+$('exit').onclick=()=>{
+ stopLesson();timelineTime=0;
+ const focus=returnFocus;
+ Object.assign(state,returnView||{...benchAngles,...fitCamera,workspace:'bench',mode:'current',selected:null,isolated:false});
+ returnView=returnFocus=null;syncWorkspace();modeReadout();showDetails();view();
+ if(focus){focus.focus({preventScroll:true});if(focus.classList.contains('launch'))focus.scrollIntoView({block:'nearest'})}
+ else $('bench').focus();
+};
+reduced.addEventListener('change',()=>{
+ stopLesson();
+ if(reduced.matches&&state.workspace==='explore')setLayer(state.explode);
+ else if(reduced.matches&&state.workspace==='run')setRunTime(Math.round(runTime*4)/4);
+ else if(reduced.matches&&isLearning())setTime(Math.round(timelineTime*3)/3);
+ syncPlayback();draw();
+});
+const touchVectors={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+const orbit=(dx,dy)=>view({yaw:wrapYaw(state.yaw+dx*5),pitch:clamp(state.pitch-dy*5,-90,90)});
+for(const button of document.querySelectorAll('[data-orbit]'))button.onclick=()=>orbit(...touchVectors[button.dataset.orbit]);
+
+let scene={ids:[],centers:{},sample:null,labels:[],polygons:[]};
+const degree=Math.PI/180;
+function rotate([x,y,z],cy,sy,cp,sp){
+ const xx=x*cy-z*sy,zz=x*sy+z*cy;return [xx,-y*cp+zz*sp,y*sp+zz*cp];
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function paintHex(hex,gain){
+ const n=Number.parseInt(hex.slice(1),16), value=(n,s)=>Math.round(clamp(((n>>s)&255)*gain,0,255));
+ return 'rgb('+value(n,16)+','+value(n,8)+','+value(n,0)+')';
+}
+function outline(c,poly){c.beginPath();c.moveTo(poly[0][0],poly[0][1]);for(let i=1;i<poly.length;i++)c.lineTo(poly[i][0],poly[i][1]);c.closePath()}
+const paintBuffers=new WeakMap();
+function paintMesh(c,stack,w,h){
+ const sw=c.canvas.width,sh=c.canvas.height,count=sw*sh,sx=sw/w,sy=sh/h;
+ let buf=paintBuffers.get(c);
+ if(!buf||buf.w!==sw||buf.h!==sh){
+  const surface=document.createElement('canvas');surface.width=sw;surface.height=sh;
+  const sc=surface.getContext('2d');
+  buf={w:sw,h:sh,surface,sc,frame:sc.createImageData(sw,sh),depth:new Float32Array(count),ids:new Uint8Array(count)};
+  paintBuffers.set(c,buf);
+ }
+ const {sc,frame,depth,ids,surface}=buf;
+ const pixels=frame.data,lineJobs=[];
+ pixels.fill(0);depth.fill(-Infinity);ids.fill(0);
+ Object.assign(c.canvas.dataset,{rasterWidth:sw,rasterHeight:sh,rasterScaleX:sx,rasterScaleY:sy});
+ const rgb=(hex,gain)=>{const n=parseInt(hex.slice(1),16);return [Math.round(clamp(((n>>16)&255)*gain,0,255)),Math.round(clamp(((n>>8)&255)*gain,0,255)),Math.round(clamp((n&255)*gain,0,255))]};
+ function put(index,z,co,id,alpha){depth[index]=z;ids[index]=id;const o=index*4;pixels[o]=co[0];pixels[o+1]=co[1];pixels[o+2]=co[2];pixels[o+3]=alpha}
+ for(const face of stack){
+  const f={...face,poly:face.poly.map(([x,y,z])=>[x*sx,y*sy,z])};
+  const [a,b,d]=f.poly, ar=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
+  if(ar>=-.002)continue;
+  const selected=state.selected===f.id,candidate=f.candidate??(f.ghost!==false&&parts[f.id].status==='supported-unverified'),ghost=f.ghost??(candidate&&state.mode==='current'),unseen=f.id==='wlan';
+  const id=parts[f.id].index; const faceColor=rgb(f.c,selected?1.24:1);
+  const edge=rgb(selected?'#83e4cd':candidate?'#d3a96a':unseen?'#a3bbc2':f.soft?'#41575f':'#263842',1);
+  if(!f.soft||(selected&&!f.candidate))lineJobs.push({poly:f.poly,ghost,unseen,dashed:!!f.candidate,edge,id});
+  if(ghost)continue;
+  for(let p=1;p<f.poly.length-1;p++){
+   const P=f.poly[0],Q=f.poly[p],R=f.poly[p+1], ux=Q[0]-P[0],uy=Q[1]-P[1],vx=R[0]-P[0],vy=R[1]-P[1];
+   const determinant=ux*vy-uy*vx;if(Math.abs(determinant)<.001)continue;
+   const x0=Math.max(0,Math.floor(Math.min(P[0],Q[0],R[0]))),x1=Math.min(sw-1,Math.ceil(Math.max(P[0],Q[0],R[0])));
+   const y0=Math.max(0,Math.floor(Math.min(P[1],Q[1],R[1]))),y1=Math.min(sh-1,Math.ceil(Math.max(P[1],Q[1],R[1])));
+   for(let y=y0;y<=y1;y++){
+    const ry=y+.5-P[1]; let index=y*sw+x0;
+    for(let x=x0;x<=x1;x++,index++){
+     const rx=x+.5-P[0],v=(rx*vy-ry*vx)/determinant,t=(ux*ry-uy*rx)/determinant;
+     if(v<-.0001||t<-.0001||v+t>1.0001)continue;
+     const z=P[2]+v*(Q[2]-P[2])+t*(R[2]-P[2]);
+     if(z>=depth[index])put(index,z,faceColor,id,255);
+    }
+   }
+  }
+ }
+ for(const {poly,ghost,unseen,dashed,edge,id} of lineJobs){
+  for(let i=0;i<poly.length;i++){
+   const a=poly[i],b=poly[(i+1)%poly.length], dx=b[0]-a[0],dy=b[1]-a[1];
+   const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));
+   for(let s=0;s<=steps;s++){
+    if((ghost||unseen||dashed)&&(s/Math.max(sx,sy))%7>=4)continue;
+    const t=s/steps,x=Math.floor(a[0]+dx*t),y=Math.floor(a[1]+dy*t);
+    if(x<0||x>=sw||y<0||y>=sh)continue;
+    const index=y*sw+x,z=a[2]+(b[2]-a[2])*t;
+    if(z>=depth[index]-1.15)put(index,z,edge,id,ghost?200:255);
+   }
+  }
+ }
+ sc.putImageData(frame,0,0);c.drawImage(surface,0,0,w,h);
+ return (x,y)=>{
+  const xx=Math.floor(x*sx),yy=Math.floor(y*sy);if(xx<0||xx>=sw||yy<0||yy>=sh)return null;
+  return data.components[ids[yy*sw+xx]-1]?.id||null;
+ };
+}
+
+function boundsOf(faces,key){
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const face of faces)for(const [x,y] of face[key]){
+  minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+ }
+ return {minX,minY,maxX,maxY};
+}
+let renderWidth=0,renderHeight=0;
+
+const focusCanvas=$('focus-diagram'),narrow=window.matchMedia('(max-width: 900px)');
+let focusContext;try{focusContext=focusCanvas.getContext('2d')}catch{}
+let focusStamp='';
+function mountFocus(){
+ (narrow.matches?$('focus-mobile'):$('focus-desktop')).append($('focus-panel'));
+ focusStamp='';draw();
+}
+narrow.addEventListener('change',mountFocus);
+function bufferCanvas(el,c){
+ const {width:w,height:h}=el.getBoundingClientRect();if(w<1||h<1)return null;
+ const dpr=Math.min(window.devicePixelRatio||1,2),W=Math.round(w*dpr),H=Math.round(h*dpr);
+ if(el.width!==W)el.width=W;if(el.height!==H)el.height=H;
+ c.setTransform(W/w,0,0,H/h,0,0);c.clearRect(0,0,w,h);
+ return {w,h,dpr};
+}
+function turner(yaw,pitch){
+ const a=yaw*degree,b=pitch*degree;
+ return p=>rotate(p,Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b));
+}
+const groupBox=(x,y,w,h)=>({x,y,w,h});
+const offset=(id,p)=>p.map((v,i)=>v+origins[id][i]);
+function makeGroup(ids,turn,placed=true,socketMode=false){
+ const center={};
+ const faces=ids.flatMap(id=>{
+  center[id]=turn(placed?offset(id,[0,0,0]):[0,0,0]);
+  const socket=socketMode&&sockets[id];
+  return (socket||model[id]).map(f=>({...f,id,ghost:false,p:f.verts.map(v=>turn(placed?offset(id,v):v))}));
+ });
+ return {faces,center,turn};
+}
+function fitGroup(faces,r,{panX=0,panY=0,zoom=100}={}){
+ const b=boundsOf(faces,'p'),dx=b.maxX-b.minX,dy=b.maxY-b.minY;
+ const scale=Math.min(r.w/Math.max(dx,.001),r.h/Math.max(dy,.001))*zoom/100;
+ const ox=r.x+r.w/2-(b.minX+b.maxX)/2*scale+panX,oy=r.y+r.h/2-(b.minY+b.maxY)/2*scale+panY;
+ return {map:([x,y,z])=>[ox+x*scale,oy+y*scale,z],scale};
+}
+function place(group,r,camera=state,fitFaces=group.faces){
+ const {map,scale}=fitGroup(fitFaces,r,camera);
+ return {scale,map,turn:group.turn,centers:Object.fromEntries(Object.entries(group.center).map(([id,p])=>[id,map(p)])),
+ stack:group.faces.map(f=>({...f,poly:f.p.map(map)}))};
+}
+function canvasText(c,text,x,y,color='#bbccd1',size=11,align='left'){
+ c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.font='700 '+size+'px ui-monospace,Consolas,monospace';c.fillText(text,x,y);c.textAlign='left';
+}
+function hatch(c,w,h){
+ c.fillStyle='#37525a';
+ for(let x=13;x<w-8;x+=18)for(let y=13;y<h-8;y+=18)c.fillRect(x,y,1,1);
+}
+function tray(c,r,n,title){
+ roundRect(c,r.x,r.y,r.w,r.h,8);c.fillStyle='#16272d';c.fill();c.strokeStyle='#3e5a63';c.lineWidth=1;c.stroke();
+ canvasText(c,n,r.x+8,r.y+14,'#e7b877',9);canvasText(c,title,r.x+29,r.y+14,'#e3efed',10);
+}
+function connector(c,from,to){
+ c.setLineDash([2,4]);c.strokeStyle='#b88d54';c.lineWidth=1;
+ c.beginPath();c.moveTo(...from);c.lineTo((from[0]+to[0])/2,from[1]);c.lineTo(...to);c.stroke();c.setLineDash([]);
+ c.fillStyle='#ffd18b';c.beginPath();c.arc(to[0],to[1],2.35,0,2*Math.PI);c.fill();
+}
+function pointOf(g,id,v){return g.map(g.turn(offset(id,v)))}
+function guide(c,g,id,mobile=false){
+ const contour=id==='nvme'?ssdContour:ramContour;
+ const outlinePoints=contour.map(([x,z])=>pointOf(g,id,[x*1.10,-2.1,z*1.06]));
+ const anchor=pointOf(g,id,id==='nvme'?[0,-2,42]:[36,-2,5]);
+ outline(c,outlinePoints);c.lineWidth=1.25;c.strokeStyle='#ffe0a3';c.setLineDash([4,3]);c.stroke();c.setLineDash([]);
+ c.beginPath();c.arc(anchor[0],anchor[1],3,0,2*Math.PI);c.stroke();
+ if(!mobile){
+  c.beginPath();c.arc(anchor[0],anchor[1],5.2,0,2*Math.PI);c.lineWidth=.7;c.stroke();
+ }
+ return {points:outlinePoints,anchor};
+}
+function mark(c,id,x,y,size=10,label=labels[id]){
+ const selected=state.selected===id, color=colors[parts[id].status];
+ c.font='700 '+size+'px ui-monospace,Consolas,monospace';
+ const width=c.measureText(label).width+12;
+ roundRect(c,x-width/2,y-8,width,16,4);c.fillStyle=selected?'#20463e':'#102027';c.fill();
+ c.strokeStyle=selected?color:'#56717a';c.lineWidth=.7;c.stroke();
+ canvasText(c,label,x,y,color,size,'center');
+ scene.labels.push({id,x:x-width/2,y:y-8,w:width,h:16});
+}
+function partNumber(id){return String(parts[id].index).padStart(2,'0')}
+function laneMark(c,id,x,y,edge,label=partNumber(id)){
+ // The leader ends in the margin outside the fitting room, never on the hardware.
+ if(edge)connector(c,[x,y+Math.sign(edge[1]-y)*9],edge);
+ mark(c,id,x,y,10,label);
+}
+function roomEdge(r,x,side){
+ return [clamp(x,r.x+6,r.x+r.w-6),side==='top'?r.y-3:r.y+r.h+3];
+}
+function publishScene(forms,sample,w,h){
+ const centers=Object.assign({},...forms.map(x=>x.centers));
+ const stack=forms.flatMap(g=>g.stack);
+ scene={centers,ids:Object.keys(centers),sample,labels:[],polygons:stack.filter(f=>!f.soft).map(f=>({id:f.id,poly:f.poly})),scale:forms[0].scale};
+ scene.partPixel=paintMesh(ctx,stack,w,h);
+}
+function publishAttrs(w,h){
+ Object.assign(canvas.dataset,{
+  panX:state.panX,panY:state.panY,yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,explode:state.explode,
+  dragMode:state.dragMode,selected:state.selected||'',fitActive:String(state.panX===0&&state.panY===0&&state.zoom===100),
+  geometryBounds:JSON.stringify(boundsOf(scene.polygons,'poly')),sceneCenters:JSON.stringify(scene.centers),labelRects:JSON.stringify(scene.labels),
+  visibleIds:JSON.stringify(scene.ids),canvasWidth:w,canvasHeight:h
+ });
+}
+function drawBench(c,w,h){
+ const mobile=w<720,pad=12,gap=8;
+ let a,b,d,e;
+ if(mobile){
+  const half=(w-2*pad-gap)/2;
+  a=groupBox(pad,12,half,85);e=groupBox(pad+half+gap,12,half,85);
+  b=groupBox(pad,105,half,h-117);d=groupBox(pad+half+gap,105,half,h-117);
+ }else{
+  const area=w-2*pad-3*gap,cover=area*.165,top=area*.352,under=area-top-2*cover;
+  a=groupBox(pad,12,cover,h-24);
+  b=groupBox(a.x+a.w+gap,12,top,h-24);
+  d=groupBox(b.x+b.w+gap,12,under,h-24);
+  e=groupBox(d.x+d.w+gap,12,cover,h-24);
+ }
+ const c1=turner(state.yaw,state.pitch),c2=turner(state.yaw,clamp(state.pitch-132,-90,90));
+ const coverRect=r=>groupBox(r.x+6,r.y+25,r.w-12,r.h-35);
+ const upperBoard=mobile?groupBox(b.x+5,b.y+28,b.w-10,b.h*.52-24):
+  groupBox(b.x+6,b.y+35,b.w*.59-9,b.h-68);
+ const upperFooter=b.y+b.h-42,underFooter=d.y+d.h-42,underHead=d.y+34;
+ const driveBottom=upperFooter-14;
+ const split=b.y+Math.round(b.h*(mobile ? .545 : .565));
+ const driveX=b.x+b.w*.61,driveWidth=b.w*.38-5;
+ const upperDrive=mobile?groupBox(b.x+5,split,b.w*.49-8,driveBottom-split):
+  groupBox(driveX,b.y+37,driveWidth,split-b.y-63);
+ const upperCool=mobile?groupBox(b.x+b.w*.51,split,b.w*.48-5,driveBottom-split):
+  groupBox(driveX,split+2,driveWidth,driveBottom-split-2);
+ const underRect=groupBox(d.x+6,d.y+48,d.w-12,underFooter-d.y-61);
+ const top=place(makeGroup(['cover-top'],c1,false),coverRect(a));
+ const bottom=place(makeGroup(['cover-bottom'],c2,false),coverRect(e));
+ const upper=place(makeGroup(['board','wlan','apu'],c1),upperBoard);
+ const drive=place(makeGroup(['hdd'],c1,false),upperDrive);
+ const cool=place(makeGroup(['cooler'],c1,false),upperCool);
+ const under=place(makeGroup(['board','ram1','ram2','nvme'],c2,true,true),underRect);
+ const {board,...lower}=under.centers;under.centers=lower;
+ hatch(c,w,h);
+ tray(c,a,'T1','TOP COVER');tray(c,b,'T2','TOP SIDE');tray(c,d,'T3','UNDERSIDE');tray(c,e,'T4','BOTTOM COVER');
+ const cx=r=>r.x+r.w/2;
+ // The dotted cover links join the shelf rims with the corresponding access tray.
+ if(mobile){
+  connector(c,[cx(a),a.y+a.h-5],[cx(a),b.y+1]);
+  connector(c,[cx(e),e.y+e.h-5],[cx(e),d.y+1]);
+ }else{
+  connector(c,[a.x+a.w-4,a.y+24],[b.x+2,b.y+24]);
+  connector(c,[e.x+4,e.y+24],[d.x+d.w-2,d.y+24]);
+ }
+ publishScene([top,upper,drive,cool,under,bottom],pointOf(drive,'board',model.hdd[0].verts[0]),w,h);
+ guide(c,under,'nvme',mobile);guide(c,under,'ram2',mobile);
+ const front=pointOf(upper,'board',[0,0,86]),lowerFront=pointOf(under,'board',[0,0,86]);
+ for(const p of [front,lowerFront]){
+  c.fillStyle='#dbbe86';c.beginPath();c.moveTo(p[0],p[1]-4);c.lineTo(p[0]+4,p[1]+3);c.lineTo(p[0]-4,p[1]+3);c.closePath();c.fill();
+ }
+ const accent=(r,text)=>canvasText(c,text,cx(r),r.y+r.h-11,'#bdd1d1',mobile?8:9,'center');
+ accent(b,'FRONT PORT EDGE');accent(d,'SAME FRONT EDGE');
+ scene.labels.push({id:'cover-top',x:a.x+4,y:a.y+4,w:a.w-8,h:21},{id:'cover-bottom',x:e.x+4,y:e.y+4,w:e.w-8,h:21});
+ laneMark(c,'hdd',cx(upperDrive),mobile?upperFooter:split-12,roomEdge(upperDrive,cx(upperDrive),'bottom'),mobile?undefined:'02  SATA HDD');
+ laneMark(c,'cooler',cx(upperCool),upperFooter,roomEdge(upperCool,cx(upperCool),'bottom'),mobile?undefined:'03  COOLER');
+ laneMark(c,'ram2',d.x+d.w*.25,underHead,roomEdge(underRect,d.x+d.w*.26,'top'),mobile||d.w<300?undefined:'07  SO-DIMM SLOT');
+ laneMark(c,'nvme',d.x+d.w*.75,underHead,roomEdge(underRect,d.x+d.w*.76,'top'),mobile||d.w<300?undefined:'08  M.2 2280');
+ laneMark(c,'ram1',d.x+d.w*.29,underFooter,roomEdge(underRect,d.x+d.w*.29,'bottom'),mobile||d.w<300?undefined:'06  EXAMPLE RAM');
+ publishAttrs(w,h);
+}
+function poseFor(lesson,time){
+ if(reduced.matches)return lesson.poses[stageIndex(time)];
+ const n=Math.min(2,Math.floor(time*3)),t=time*3-n,e=t*t*(3-2*t);
+ return lesson.poses[n].map((p,i)=>p+(lesson.poses[n+1][i]-p)*e);
+}
+function candidateMesh(id,turn,[dx,lift,dz,tilt]){
+ const edge=id==='nvme'?-40:15, ca=Math.cos(tilt),sa=Math.sin(tilt);
+ const transform=([x,y,z])=>{
+  const h=z-edge;return turn(offset(id,[x+dx,y*ca-h*sa-lift,edge+y*sa+h*ca+dz]));
+ };
+ return {faces:model[id].map(f=>({...f,id,p:f.verts.map(transform),candidate:true,ghost:false})),center:{},turn};
+}
+function drawLesson(c,w,h){
+ const lesson=timelines[lessonKey()],id=lesson.id;
+ const showInset=w>=760;
+ const available=showInset?w*.78:w;
+ const turn=turner(state.yaw,state.pitch);
+ const underside=makeGroup(['board','ram1','ram2','nvme'],turn,true,true);
+ const candidate=candidateMesh(id,turn,poseFor(lesson,timelineTime));
+ // Fixed annotation rows are budgeted before fitting every timeline pose.
+ const room=groupBox(15,59,available-30,h-126),camera={...state};
+ const frame=place({...underside,faces:underside.faces.concat(candidate.faces)},room,camera,
+  underside.faces.concat(...lesson.poses.map(p=>candidateMesh(id,turn,p).faces)));
+ const candidateFaces=candidate.faces.map(f=>({poly:f.p.map(frame.map)})),cb=boundsOf(candidateFaces,'poly');
+ const candidateAnchor=[(cb.minX+cb.maxX)/2,(cb.minY+cb.maxY)/2];
+ const roomCol=showInset?groupBox(available+3,12,w-available-15,h-24):null;
+ hatch(c,w,h);tray(c,groupBox(12,12,available-24,h-24),'03','UNDERSIDE / '+(id==='nvme'?'SSD':'RAM')+' REHEARSAL');
+ const forms=[frame];
+ if(roomCol){
+  tray(c,roomCol,'02','TOP SIDE');
+  forms.push(place(makeGroup(['hdd'],turner(-16,71),false),groupBox(roomCol.x+16,roomCol.y+37,roomCol.w-32,roomCol.h-100),{}));
+ }
+ publishScene(forms,candidateAnchor,w,h);
+ const target=guide(c,frame,id);
+ guide(c,frame,id==='nvme'?'ram2':'nvme',true);
+ const edge=pointOf(frame,'board',[0,0,86]);
+ c.fillStyle='#dbbe86';c.beginPath();c.moveTo(edge[0],edge[1]-4);c.lineTo(edge[0]+4,edge[1]+3);c.lineTo(edge[0]-4,edge[1]+3);c.closePath();c.fill();
+ canvasText(c,'FRONT PORT EDGE',available/2,h-23,'#d7bc85',9,'center');
+ const socketBounds=boundsOf(underside.faces.filter(f=>f.id===id).map(f=>({poly:f.p.map(frame.map)})),'poly');
+ const ssd=id==='nvme',proposedX=available*(ssd ? .75 : .25),socketX=available*(ssd ? .25 : .75);
+ laneMark(c,id,proposedX,44,roomEdge(room,proposedX,'top'),ssd?'SSD PROPOSED':'RAM PROPOSED');
+ laneMark(c,id,socketX,44,roomEdge(room,socketX,'top'),ssd?'2280 RETENTION':'SO-DIMM CLIP');
+ laneMark(c,'ram1',available*.31,h-49,roomEdge(room,available*.31,'bottom'),'EXAMPLE RAM INSTALLED');
+ if(roomCol)canvasText(c,'SATA HDD / INSTALLED',roomCol.x+roomCol.w/2,h-35,'#95decf',9,'center');
+ Object.assign(canvas.dataset,{candidateBounds:JSON.stringify(cb),candidateAnchor:JSON.stringify(candidateAnchor),socketBounds:JSON.stringify(socketBounds),
+  socketAnchor:JSON.stringify(target.anchor),ghostBounds:JSON.stringify(boundsOf([{poly:target.points}],'poly'))});
+ publishAttrs(w,h);
+}
+function drawFocus(){
+ if(!focusContext)return;
+ const id=state.selected||'ram1',p=parts[id];
+ const b=focusCanvas.getBoundingClientRect(),stamp=[id,b.width,b.height,window.devicePixelRatio,state.mode].join('/');
+ if(stamp===focusStamp||b.width<1||b.height<1)return;
+ focusStamp=stamp;
+ $('focus-title').textContent=state.selected?p.label:'Featured / example SO-DIMM';
+ $('focus-caption').textContent=id==='ram2'?'Illustrative SO-DIMM geometry. Actual vacancy and module position are unverified.':id==='nvme'?'Illustrative 22 × 80 mm candidate. Actual slot, fit and retainer are unverified.':'Independent close-up · type schematic; not a physical survey.';
+ const {w,h}=bufferCanvas(focusCanvas,focusContext);
+ const lensYaw=id==='nvme'?87:(id==='cover-top'||id==='cover-bottom'?0:-8);
+ const lensPitch=['nvme','ram1','ram2','cover-bottom'].includes(id)?-77:72;
+ const raw=makeGroup([id],turner(lensYaw,lensPitch),false);
+ if(id==='nvme'||id==='ram2')for(const f of raw.faces)f.candidate=true;
+ const frame=place(raw,groupBox(12,12,w-24,h-24),{});
+ hatch(focusContext,w,h);
+ paintMesh(focusContext,frame.stack,w,h);
+ focusCanvas.dataset.part=id;
+ focusCanvas.dataset.geometryBounds=JSON.stringify(boundsOf(frame.stack,'poly'));
+}
+function draw(){
+ if(!ctx||canvas.hidden||$('workbench').hidden)return;
+ const size=bufferCanvas(canvas,ctx);if(!size)return;
+ const {w,h}=size;renderWidth=w;renderHeight=h;
+ if(state.workspace==='explore')drawExplore();
+ else if(state.workspace==='run')drawCommand(ctx,w,h);
+ else if(isLearning())drawLesson(ctx,w,h);
+ else drawBench(ctx,w,h);
+ drawFocus();
+}
+
+
+function world(id,v){
+ return offset(id,v).map((x,i)=>x+partPose(id)[i]);
+}
+function exploreGroup(){
+ const turn=turner(state.yaw,state.pitch);
+ const shown=Object.keys(model).filter(id=>!state.isolated||id===state.selected);
+ const faces=shown.flatMap(id=>{
+  // The two service destinations never become installed components.
+  const moveNvme=id==='nvme'&&state.explode>75&&!state.isolated;
+  const source=sockets[id]&&!state.isolated?sockets[id]:model[id];
+  const fixed=Boolean(sockets[id])&&!state.isolated;
+  const out=source.map(f=>({...f,id,ghost:false,candidate:fixed,p:f.verts.map(v=>turn(fixed?offset(id,v):world(id,v)))}));
+  if(moveNvme)out.push(...model[id].map(f=>({...f,id,candidate:true,ghost:state.mode==='current',p:f.verts.map(v=>turn(world(id,v)))})));
+  return out;
+ });
+ return {faces,turn,center:Object.fromEntries(shown.map(id=>[id,turn(world(id,zeroPose))]))};
+}
+function clearLayerView(){
+ layerFree=false;state.isolated=false;showDetails();setLayer(state.explode);
+}
+function paintFront(c,p){
+ if(p[0]<5||p[0]>c.canvas.getBoundingClientRect().width-5||p[1]<10||p[1]>renderHeight-10)return;
+ c.fillStyle='#9bf7da';c.beginPath();
+ c.moveTo(p[0],p[1]);c.lineTo(p[0]-4,p[1]+7);c.lineTo(p[0]+4,p[1]+7);c.closePath();c.fill();
+}
+function layerLabels(form,room,w){
+ const shown=stageKey(layerStep()).filter(id=>!state.isolated&&form.centers[id]);
+ const upperLane=new Set(['cover-top','cooler','apu','ram2','nvme']);
+ const rows=[shown.filter(id=>upperLane.has(id)),shown.filter(id=>!upperLane.has(id))];
+ return rows.flatMap((ids,i)=>{
+  const y=i?room.y+room.h+11:room.y-11;
+  const sorted=ids.sort((a,b)=>form.centers[a][0]-form.centers[b][0]);
+  const spots=sorted.map(id=>clamp(form.centers[id][0],18,w-18));
+  for(let k=1;k<spots.length;k++)spots[k]=Math.max(spots[k],spots[k-1]+29);
+  for(let k=spots.length-1;k>=0;k--)spots[k]=Math.min(spots[k],k===spots.length-1?w-18:spots[k+1]-29);
+  return sorted.map((id,k)=>({id,x:spots[k],y,target:form.centers[id]}));
+ });
+}
+function drawExplore(){
+ const w=renderWidth,h=renderHeight,c=ctx,group=exploreGroup();
+ const hasMoves=state.explode>0&&!state.isolated;
+ const r=groupBox(13,hasMoves?34:22,w-26,h-(hasMoves?68:43));
+ const form=place(group,r,state);
+ const tags=layerLabels(form,r,w);
+ hatch(c,w,h);
+ for(const {x,y,target} of tags){
+  c.strokeStyle='#c3a572';c.lineWidth=.8;c.setLineDash([3,4]);c.beginPath();c.moveTo(x,y+Math.sign(target[1]-y)*8);c.lineTo(target[0],target[1]);c.stroke();c.setLineDash([]);
+ }
+ const front=form.map(group.turn([54,2.8,92]));
+ publishScene([form],front,w,h);
+ if(state.explode>=70&&!state.isolated&&state.pitch<0)guide(c,form,'nvme',true);
+ for(const {id,x,y} of tags)mark(c,id,x,y,10,partNumber(id));
+ if(!state.isolated)paintFront(c,front);
+ const orientation=state.isolated?'ISOLATED':state.pitch<0?'UNDERSIDE':'TOP SIDE';
+ canvasText(c,orientation+'  /  FRONT PORTS AT MINT TRIANGLE',10,10,'#b9ded7',9);
+ if(hasMoves)canvasText(c,'NUMBERS MATCH THE KEY BELOW',10,h-8,'#b9ced1',9);
+ publishAttrs(w,h);
+ Object.assign(canvas.dataset,{
+  layerWorld:JSON.stringify(Object.fromEntries(Object.keys(model).map(id=>[id,world(id,zeroPose)]))),
+  layerFront:JSON.stringify(front),
+  layerSockets:JSON.stringify(Object.fromEntries(Object.keys(sockets).map(id=>[id,pointOf(form,id,zeroPose)])))
+ });
+}
+function drawCommand(c,w,h){
+ const split=Math.round(h*.52);
+ const upper=groupBox(12,23,w-24,split-31),lower=groupBox(12,split+24,w-24,h-split-35);
+ const top=makeGroup(['board','hdd','apu'],turner(-9,65));
+ const bottom=makeGroup(['board','ram1','ram2','nvme'],turner(0,-73),true,true);
+ const upperForm=place(top,upper,fitCamera),lowerForm=place(bottom,lower,fitCamera);
+ const n=runBeat();
+ hatch(c,w,h);
+ publishScene([upperForm,lowerForm],upperForm.centers.hdd,w,h);
+ const focus=[['board',upperForm],['hdd',upperForm],['ram1',lowerForm],['apu',upperForm],['hdd',upperForm]][n];
+ const active=focus[1].stack.filter(f=>f.id===focus[0]);
+ const box=boundsOf(active,'poly'), left=box.minX-4,right=box.maxX+4,topEdge=box.minY-4,base=box.maxY+4;
+ const edge=left-8>=2?left:right, sign=edge===left?-1:1, mid=(topEdge+base)/2;
+ c.strokeStyle='#a4f9df';c.lineWidth=1.3;c.setLineDash([4,3]);
+ roundRect(c,left,topEdge,right-left,base-topEdge,4);c.stroke();c.setLineDash([]);
+ c.fillStyle='#ffdb98';c.beginPath();c.moveTo(edge,mid);c.lineTo(edge+sign*7,mid-4);c.lineTo(edge+sign*7,mid+4);c.closePath();c.fill();
+ canvasText(c,'TOP CUTAWAY / HDD + APU',10,13,'#c8e0e0',9);
+ canvasText(c,'UNDERSIDE CUTAWAY / INSTALLED RAM',10,split+13,'#c8e0e0',9);
+ publishAttrs(w,h);canvas.dataset.commandActive=focus[0];
+}
+function hit(x,y){
+ const label=scene.labels.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);
+ if(label)return label.id;
+ const visible=scene.partPixel?.(x,y);if(visible)return visible;
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ const {width,height}=canvas.getBoundingClientRect();
+ const inside=(px,py)=>px>=0&&px<width&&py>=0&&py<height;
+ if(!inside(x,y))return null;
+ // Client coordinates can lose a fractional CSS pixel before reaching the canvas.
+ const candidates=[];
+ for(const px of new Set([Math.floor(x),Math.ceil(x)])){
+  for(const py of new Set([Math.floor(y),Math.ceil(y)])){
+   if((px===x&&py===y)||!inside(px,py))continue;
+   const distanceSquared=(px-x)**2+(py-y)**2;
+   if(distanceSquared<1)candidates.push({x:px,y:py,distanceSquared});
+  }
+ }
+ candidates.sort((a,b)=>a.distanceSquared-b.distanceSquared||a.y-b.y||a.x-b.x);
+ for(const p of candidates){
+  const nearby=scene.partPixel?.(p.x,p.y);if(nearby)return nearby;
+ }
+ return null;
+}
+let drag=null,suppressClick=false;
+if(ctx){
+ canvas.addEventListener('pointerdown',e=>{
+  if(state.workspace==='run'||!e.isPrimary||e.button!==0||drag)return;
+  canvas.focus({preventScroll:true});
+  suppressClick=false;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:state.yaw,pitch:state.pitch,panX:state.panX,panY:state.panY,
+   mode:e.shiftKey?'pan':state.dragMode,moved:false};
+  canvas.setPointerCapture(e.pointerId);
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+  drag.moved=true;canvas.dataset.dragging='true';
+  if(drag.mode==='pan')panTo(drag.panX+dx,drag.panY+dy);
+  else view({yaw:wrapYaw(drag.yaw+dx*.58),pitch:clamp(Math.round(drag.pitch-dy*.51),-90,90)});
+ });
+ const release=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  suppressClick=drag.moved;
+  drag=null;delete canvas.dataset.dragging;
+  if(e.type!=='lostpointercapture'&&canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+ };
+ canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
+ canvas.addEventListener('click',e=>{
+  if(state.workspace==='run')return;
+  if(suppressClick){suppressClick=false;e.preventDefault();return}
+  const r=canvas.getBoundingClientRect(),id=hit(e.clientX-r.left,e.clientY-r.top);
+  if(id)select(id);
+ });
+ canvas.addEventListener('wheel',e=>{
+  if(state.workspace==='run'||document.activeElement!==canvas||!e.deltaY||e.ctrlKey||e.metaKey)return;
+  e.preventDefault();zoomBy(Math.sign(-e.deltaY)*5);
+ },{passive:false});
+ canvas.addEventListener('keydown',e=>{
+  if(state.workspace==='run'||e.altKey||e.ctrlKey||e.metaKey)return;
+  const vectors={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(Object.hasOwn(vectors,e.key)){
+   e.preventDefault();const [dx,dy]=vectors[e.key];
+   if(e.shiftKey)panTo(state.panX+dx*16,state.panY+dy*16);
+   else orbit(dx,dy);
+  }else if(e.key==='+'||e.key==='-'){e.preventDefault();zoomBy(e.key==='+'?5:-5)}
+ });
+ const resize=()=>{
+  if($('workbench').hidden)return;
+  const {width,height}=canvas.getBoundingClientRect();
+  if(width!==renderWidth||height!==renderHeight)fitView();
+ };
+ new ResizeObserver(resize).observe(canvas);
+ new ResizeObserver(drawFocus).observe(focusCanvas);
+ window.addEventListener('resize',()=>{
+  if($('workbench').hidden)return;
+  fitView();
+ });
+}else{
+ canvas.hidden=true;$('diagram-help').hidden=true;$('canvas-fallback').hidden=false;
+}
+
+$('workbench').hidden=false;$('decisions').hidden=false;
+mountFocus();syncWorkspace();showDetails();modeReadout();view();
+$('text-fallback').hidden=Boolean(ctx);
+</script>
+</body>
+</html>
+
